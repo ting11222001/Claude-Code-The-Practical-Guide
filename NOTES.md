@@ -2068,3 +2068,13 @@ Then hit `sign out` button, I can come back to this Landing Page with no error l
 ![Pic42](/demo/Screenshot%202026-11-28%20145105.png)
 
 ![Pic43](/demo/Screenshot%202026-11-28%20145817.png)
+
+### Using Agent Skills as Commands
+
+Commands are called with `/` and they're like certain extra features CC can use. They can be built-in ones or custom ones.
+
+For example, `/init` which helps generate the `CLAUDE.md`. `/config` allows me to view and tweak the configuration. `/clear` helps clear the context. 
+
+But my skills will also show up as commands here. Note that I need to call `$claude` to start a Claude Code session in the root project like `$cd starting-project/`, then do `$claude`!
+
+![Pic44](/demo/Screenshot%202026-11-30%20213223.png)
