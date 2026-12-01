@@ -2078,3 +2078,23 @@ For example, `/init` which helps generate the `CLAUDE.md`. `/config` allows me t
 But my skills will also show up as commands here. Note that I need to call `$claude` to start a Claude Code session in the root project like `$cd starting-project/`, then do `$claude`!
 
 ![Pic44](/demo/Screenshot%202026-11-30%20213223.png)
+
+The point is I could invoke my skills as commands, but of course that skills need to have enough info to do something.
+
+I will learn about how to build custom command later which is mainly for execution.
+
+### Enhancing Skills & Adding Third-Party Skills
+
+If I find that my custom skills are not getting used by Claude Code, try tweaking the description of the skill because, as explained, it's the title + description that's exposed to Claude Code and that therefore is important for its "automatic discoverability".
+
+A popular and growing (free!) public skills repository is `skills.sh`:
+
+https://www.skills.sh/
+
+I just double checked - in Claude Code today, custom commands and skills are the same thing. So the real question is not "skill or command?" It is "who should decide when it runs: me or Claude?"
+
+The official docs say custom commands have been merged into skills. The docs also recommend that you prefer a skill for new work, since skills support supporting files and commands don't.
+
+A second signal from the docs: make a skill when you keep pasting the same instructions or checklist into chat, or when a CLAUDE.md section has become a procedure. The reason is cost. A skill's body only loads when it is used, but CLAUDE.md loads every session.
+
+The docs suggest you keep SKILL.md under 500 lines and put detail in separate files.
