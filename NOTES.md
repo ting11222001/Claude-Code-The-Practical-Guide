@@ -67,7 +67,7 @@ https://code.claude.com/docs/en/terminal-config
 Installing Bun [here](https://bun.com/docs/installation).
 
 Bun is a fast JavaScript runtime & toolkit. All in one.
-Runtime, package manager, test runner and bundler in a single binary. 
+Runtime, package manager, test runner and bundler in a single binary.
 
 On my windows laptop, I did this:
 
@@ -168,7 +168,7 @@ It works!
 
 #### How to fix `bun: command not found: next` after running `$PORT=3008 bun run dev`
 
-Next, I tried to run `$PORT=3008 bun run dev` in another terminal (not inside Claude Code) at the `/starting-project` level, but then it shows that it's executing `$next dev` and  `bun: command not found: next`.
+Next, I tried to run `$PORT=3008 bun run dev` in another terminal (not inside Claude Code) at the `/starting-project` level, but then it shows that it's executing `$next dev` and `bun: command not found: next`.
 
 Good news. Bun is working now. The message `$ next dev` shows Bun found your `dev` script and tried to run it.
 
@@ -326,7 +326,8 @@ In the `settings.json` I can do this:
   },
   "effortLevel": "high",
   "autoUpdatesChannel": "latest",
-  "permissions": {  // here!
+  "permissions": {
+    // here!
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.*)",
@@ -445,7 +446,7 @@ Since compaction WILL lead to loss of information, it's typically a good idea to
 
 The same is true when getting stuck: If Claude Code can't fix a certain bug or just won't implement a feature the way you want it to, it's often better to try again in a new session, with a cleared context window.
 
-###  Core Features You May Not Know Yet
+### Core Features You May Not Know Yet
 
 Start from here:
 
@@ -483,7 +484,7 @@ And it will give me response directly in the terminal as well:
 
 #### To go back to an older session
 
-I can use `/resume` and  I can choose a previous session from the list:
+I can use `/resume` and I can choose a previous session from the list:
 
 ![Pic9](/demo/Screenshot%202026-11-02%20210323.png)
 
@@ -519,7 +520,7 @@ Then, try prompting CC:
 create a new git commit
 ```
 
-And I then switch to `auto mode on` so it won't keep asking for my permissions (if using `accept edits on` then anything OTHER THAN editing a code file will still ask me). 
+And I then switch to `auto mode on` so it won't keep asking for my permissions (if using `accept edits on` then anything OTHER THAN editing a code file will still ask me).
 
 Also, I said only commit the changes of the changed starting page:
 
@@ -552,24 +553,24 @@ Logs: C:\Users\Li-Ting\.docker\sandboxes\daemon.log
 Creating new sandbox 'claude-starting-project'...
 claude-code: Pulling from docker/sandbox-templates
 b26dfee8a76a: Downloading [=============================================>     ]  120.6MB/132.2MB
-435bf5c20694: Pull complete 
-d9d511d19a19: Pull complete 
-10635614e382: Pull complete 
-b0c095d3a796: Pull complete 
-372924dae370: Pull complete 
-fcb35e50b26e: Pull complete 
-cc3748c342ac: Pull complete 
-df8785da9ae0: Pull complete 
-0a300ff8534d: Pull complete 
-288ba8dd0056: Pull complete 
-1094b96aabd5: Pull complete 
+435bf5c20694: Pull complete
+d9d511d19a19: Pull complete
+10635614e382: Pull complete
+b0c095d3a796: Pull complete
+372924dae370: Pull complete
+fcb35e50b26e: Pull complete
+cc3748c342ac: Pull complete
+df8785da9ae0: Pull complete
+0a300ff8534d: Pull complete
+288ba8dd0056: Pull complete
+1094b96aabd5: Pull complete
 2429833e0590: Downloading [================>                                  ]  122.7MB/361.7MB
-4768dec80891: Pull complete 
-a54c5bc1b691: Pull complete 
-44136fa355b3: Download complete 
-d7163075ad37: Download complete 
+4768dec80891: Pull complete
+a54c5bc1b691: Pull complete
+44136fa355b3: Download complete
+d7163075ad37: Download complete
 bc1cc6582f3b: Download complete
-``` 
+```
 
 I will try it again tomorrow when I'm with better WIFI.
 
@@ -618,6 +619,7 @@ Always double check though - Git version control is usually more reliable.
 ### Module Introduction
 
 Using Claude Code:
+
 ```
 Prompt & Context Engineering
 Plan Mode
@@ -639,6 +641,7 @@ Specific instruction(s) + Relevant context / extra information
 ### Prompt Engineering In Action & Working with Specs
 
 I'm building a note taking app:
+
 - user can create notes using a rich text editor.
 - user can view, edit and delete their notes.
 - an additional feature: allow users to share their notes, so they can view notes that don't belong to them.
@@ -654,6 +657,7 @@ I used the tutorial's `SPEC.md` and saved it to the root of the project.
 After that, I open a CC session to ask it to improve the `SPEC.md`.
 
 In this prompt:
+
 - `@` is the official way of including a specfic file into the prompt.
 - `Better Auth` library doc is [here](https://better-auth.com/docs/concepts/database#core-schema). For example, the `user` table needs a certain schema shape. I can copy that doc page as a markdown.
 
@@ -726,6 +730,7 @@ There's one main theme across pretty much all recommendations: YOU are in contro
 ### Initializing Claude Projects
 
 I could manually install some packages like:
+
 - `zod`: helps with validating user input
 - `Tiptap` rich text editor: refer to the doc [here](https://tiptap.dev/docs/editor/getting-started/install/react#install-tiptap-dependencies) to append this `@tiptap/react @tiptap/pm @tiptap/starter-kit` part
 
@@ -827,11 +832,11 @@ Just create all those different page.tsx files for the different application rou
 Even if the task seems simple, it's better to start with the plan mode. It's the only mode that CC will gather info and ask you for clarification question, turning good prompts into amazing prompts.
 
 ```bash
-❯ Let's start building the application described in @SPEC.MD .                                                                    
-                                                                                                                                  
-  Start by setting up the core route structure. Only add a dummy message to each page. No actual page content yet.                
-                                                                                                                                  
-  Just create all those different page.tsx files for the different application routes. Don't implement authentication yet.        
+❯ Let's start building the application described in @SPEC.MD .
+
+  Start by setting up the core route structure. Only add a dummy message to each page. No actual page content yet.
+
+  Just create all those different page.tsx files for the different application routes. Don't implement authentication yet.
   ⎿  Read SPEC.MD (581 lines)
 
   Searched for 1 pattern, read 1 file (ctrl+o to expand)
@@ -968,6 +973,7 @@ etc.
 ### Using Claude Code's Built-in Tools
 
 Next use this prompt
+
 - In CLAUDE.md, I already told CC to refer to @SPEC.MD so it should be able to pick it up
 
 ```bash
@@ -1053,6 +1059,7 @@ File modified: C:\Users\Li-Ting\.claude.json [project: C:/Users/Li-Ting/Document
 ```
 
 Then start a new CC session and paste in this prompt in:
+
 - This is particularly useful when I don't know or don't want to look up which doc to look at for a library.
 - Switch to plan mode before running this prompt!
 
@@ -1229,20 +1236,22 @@ The database layer and the better-auth setup are in place. Type-check and lint p
 
 ✻ Baked for 2m 4s · done 9:22 PM
 
-※ recap: We're setting up the database and login for the notes app, and the database code and login setup are written and pass 
-  type-check and lint. Next, create `.env.local` with a `BETTER_AUTH_SECRET`, then run `bun run dev` and test sign-up. (turn off 
+※ recap: We're setting up the database and login for the notes app, and the database code and login setup are written and pass
+  type-check and lint. Next, create `.env.local` with a `BETTER_AUTH_SECRET`, then run `bun run dev` and test sign-up. (turn off
   recaps in /config)
 ```
 
 #### 2026-11-20: Implement auth + DB layer (plan)
 
 **Prompt:**
+
 > Implement authentication and database access as described in `@SPEC.MD`.
 > Add a `lib` folder with `auth.ts` and `db.ts` files. Export a db handle in `db.ts`,
 > use WAL mode, and create all required tables if they don't exist yet.
 > Use web search or the Context7 MCP for Bun SQLite and better-auth docs.
 
 **Plan (approved):**
+
 - `lib/db.ts`: `bun:sqlite` at `data/app.db`, singleton on `globalThis` (avoids extra
   connections on dev reload). PRAGMAs: `journal_mode = WAL`, `foreign_keys = ON`,
   `busy_timeout = 5000`. Tables and indexes created with `IF NOT EXISTS` (SPEC §5.1, §5.2).
@@ -1253,6 +1262,7 @@ The database layer and the better-auth setup are in place. Type-check and lint p
 - `.gitignore`: add `/data/`. Secrets go in `.env.local` (not committed).
 
 **Verification status**
+
 - [x] `bun x tsc --noEmit` passes (confirmed in later review)
 - [ ] `bun run lint`
 - [ ] `data/app.db` and `-wal` file created on dev start
@@ -1318,7 +1328,7 @@ Authentication and database access are set up correctly so far and match SPEC.MD
 
 ✻ Cooked for 1m 15s · done 9:29 PM
 
-※ recap: I was reviewing your notes app's login and database setup against SPEC.MD and the better-auth docs; both are set up 
+※ recap: I was reviewing your notes app's login and database setup against SPEC.MD and the better-auth docs; both are set up
   correctly, with no bugs found. Next step: set BETTER_AUTH_SECRET in a .env file, then add session checks to the dashboard and note
   pages. (turn off recaps in /config)
 ```
@@ -1335,6 +1345,7 @@ Called context7 3 times calls an MCP tool
 ```
 
 A sub agent shows up differently. The main agent starts it with an Agent call (older versions call it Task). It usually looks something like this:
+
 ```bash
 ● Explore(Find auth setup files)
   ⎿  Done (12 tool uses · 30k tokens · 45s)
@@ -1350,7 +1361,7 @@ Your review output has none of these. Each line is a Bash, Read or context7 call
 
 #### Does it matter?
 
-A subagent works in its own separate context. It does a job and sends back only the result. Each subagent uses its own context window separate from the main conversation. 
+A subagent works in its own separate context. It does a job and sends back only the result. Each subagent uses its own context window separate from the main conversation.
 
 This helps in a few cases:
 
@@ -1362,7 +1373,7 @@ For small tasks, the main agent is often better. It is faster, it uses fewer tok
 
 #### How to get subagents on purpose
 
-- Just ask. The most flexible approach is simply asking Claude to use subagents in conversation. For example: “Use subagents to explore the auth and payment folders in parallel.” 
+- Just ask. The most flexible approach is simply asking Claude to use subagents in conversation. For example: “Use subagents to explore the auth and payment folders in parallel.”
 - Name one. To make sure a specific subagent is used, mention it by name in your prompt. This bypasses automatic matching. For example: “Use the Explore agent to find all API routes.”
 - Create your own. Run /agents to see and create subagents for your project.
 
@@ -1385,8 +1396,10 @@ description: Documentation lookup specialist. Use proactively when needing docs 
 tools: WebFetch, WebSearch, Skill, MCPSearch
 model: sonnet
 ---
+
 etc.
 ```
+
 The `name` is the name of the sub agent.
 
 The `tools` can be added from this reference:
@@ -1507,7 +1520,7 @@ Here's the output:
 
 I expanded the DocsExplorer subagent's task log then I can see this `Findings (Context7 was unavailable, so I used WebFetch on the official docs). `:
 
-```bash
+````bash
 › Message from DocsExplorer
   Findings (Context7 was unavailable, so I used WebFetch on the official docs). Not checked: the better-auth env vars
   (BETTER_AUTH_SECRET/BETTER_AUTH_URL) and the exact `emailAndPassword` option name for minimum password length. Also not checked:
@@ -1519,81 +1532,90 @@ I expanded the DocsExplorer subagent's task log then I can see this `Findings (C
   ```ts
   import { Database } from "bun:sqlite";
   database: new Database("database.sqlite"),
-  ```
-  - For CLI commands, the docs say to use `bunx` with the `--bun` flag "to avoid type errors related to the `bun:sqlite` module".
+````
+
+- For CLI commands, the docs say to use `bunx` with the `--bun` flag "to avoid type errors related to the `bun:sqlite` module".
   That means `bunx --bun auth@latest ...`.
-  - SQLite is supported "under the hood via the Kysely adapter". better-sqlite3 is the recommended driver, and `node:sqlite` needs
+- SQLite is supported "under the hood via the Kysely adapter". better-sqlite3 is the recommended driver, and `node:sqlite` needs
   Node 22.5 or later.
 
-  **2. Next.js integration**
-  Source: https://www.better-auth.com/docs/integrations/next
-  - Route handler at `app/api/auth/[...all]/route.ts`:
-  ```ts
-  import { auth } from "@/lib/auth";
-  import { toNextJsHandler } from "better-auth/next-js";
-  export const { GET, POST } = toNextJsHandler(auth);
-  ```
-  - `nextCookies()` is imported from `better-auth/next-js`. The docs say "make sure this is the last plugin in the array", as in
+**2. Next.js integration**
+Source: https://www.better-auth.com/docs/integrations/next
+
+- Route handler at `app/api/auth/[...all]/route.ts`:
+
+```ts
+import { auth } from "@/lib/auth";
+import { toNextJsHandler } from "better-auth/next-js";
+export const { GET, POST } = toNextJsHandler(auth);
+```
+
+- `nextCookies()` is imported from `better-auth/next-js`. The docs say "make sure this is the last plugin in the array", as in
   `plugins: [nextCookies()]`. It lets server actions set cookies.
-  - Server-side session check: `const session = await auth.api.getSession({ headers: await headers() })`, with `headers` from
+- Server-side session check: `const session = await auth.api.getSession({ headers: await headers() })`, with `headers` from
   `next/headers`.
-  - Client: `import { createAuthClient } from "better-auth/react"`. The page's example is `createAuthClient({ /* you can pass client
-  configuration here */ })`, so `baseURL` is not required there. I did not check the client docs for same-origin behaviour.
-  - Route protection in Next 16: "Next.js 16 replaces 'middleware' with 'proxy'". Use `proxy.ts` and export a `proxy` function.
+- Client: `import { createAuthClient } from "better-auth/react"`. The page's example is `createAuthClient({ /* you can pass client
+configuration here */ })`, so `baseURL` is not required there. I did not check the client docs for same-origin behaviour.
+- Route protection in Next 16: "Next.js 16 replaces 'middleware' with 'proxy'". Use `proxy.ts` and export a `proxy` function.
   Because the proxy runs on Node, it can call `auth.api.getSession({ headers: await headers() })` and redirect to `/sign-in` when
   there's no session.
-  - `getSessionCookie` from `better-auth/cookies` "only checks for the existence of a session cookie". It is a fast, optimistic
+- `getSessionCookie` from `better-auth/cookies` "only checks for the existence of a session cookie". It is a fast, optimistic
   redirect check and doesn't validate the session. Validate the session on the server in pages and actions.
-  - Next.js adds that a proxy matcher doesn't cover Server Functions on excluded paths, so check auth inside each server function
+- Next.js adds that a proxy matcher doesn't cover Server Functions on excluded paths, so check auth inside each server function
   too (https://nextjs.org/docs/app/api-reference/file-conventions/proxy).
 
-  **3. emailAndPassword**
-  Source: https://www.better-auth.com/docs/authentication/email-password
-  - The page says the password "should be at least 8 characters long and max 128 by default".
-  - The option-name table didn't render, so the name isn't confirmed. From memory, it is `emailAndPassword.minPasswordLength` (and
+**3. emailAndPassword**
+Source: https://www.better-auth.com/docs/authentication/email-password
+
+- The page says the password "should be at least 8 characters long and max 128 by default".
+- The option-name table didn't render, so the name isn't confirmed. From memory, it is `emailAndPassword.minPasswordLength` (and
   `maxPasswordLength`). Treat that as unverified.
-  - `name` is required in `signUp.email`. The docs say "required, The name of the user", and the type is `name: string`. `image` and
+- `name` is required in `signUp.email`. The docs say "required, The name of the user", and the type is `name: string`. `image` and
   `callbackURL` are optional.
 
-  **4. CLI**
-  Source: https://www.better-auth.com/docs/concepts/cli
-  - `migrate` is "available if you're using the built-in Kysely adapter". A raw SQLite `Database` goes through that adapter. The
+**4. CLI**
+Source: https://www.better-auth.com/docs/concepts/cli
+
+- `migrate` is "available if you're using the built-in Kysely adapter". A raw SQLite `Database` goes through that adapter. The
   page doesn't mention `bun:sqlite`, but the SQLite page's `--bun` note implies it works.
-  - `generate` writes an SQL file for Kysely that you can run yourself.
-  - The docs say nothing about `CREATE TABLE IF NOT EXISTS` conflicts. Creating the tables manually is a workable approach if the
+- `generate` writes an SQL file for Kysely that you can run yourself.
+- The docs say nothing about `CREATE TABLE IF NOT EXISTS` conflicts. Creating the tables manually is a workable approach if the
   schema matches what `generate` outputs. Run `generate` and compare the result to your tables.
 
-  **5. bun:sqlite**
-  Source: https://bun.sh/docs/api/sqlite
-  - `db.query(sql)` caches the compiled statement, not the results. Parameters are bound fresh on each call.
-  - The cache holds `Database.MAX_QUERY_CACHE_SIZE` entries (default 20), and SQL over 64 KB isn't cached.
-  - For one-off dynamic SQL, use `db.prepare()`, which returns a fresh, uncached statement.
-  - `.get()` returns `null` when no row matches (not `undefined`).
-  - Bun creates the file if it doesn't exist. `{ create: true }` is effectively the default, and `{ create: false }` throws if the
+**5. bun:sqlite**
+Source: https://bun.sh/docs/api/sqlite
+
+- `db.query(sql)` caches the compiled statement, not the results. Parameters are bound fresh on each call.
+- The cache holds `Database.MAX_QUERY_CACHE_SIZE` entries (default 20), and SQL over 64 KB isn't cached.
+- For one-off dynamic SQL, use `db.prepare()`, which returns a fresh, uncached statement.
+- `.get()` returns `null` when no row matches (not `undefined`).
+- Bun creates the file if it doesn't exist. `{ create: true }` is effectively the default, and `{ create: false }` throws if the
   file is missing. `{ readonly: true, create: true }` throws a `TypeError`.
-  - The docs recommend WAL for most apps: `db.run("PRAGMA journal_mode = WAL;")`. `PRAGMA synchronous = NORMAL` gives faster
+- The docs recommend WAL for most apps: `db.run("PRAGMA journal_mode = WAL;")`. `PRAGMA synchronous = NORMAL` gives faster
   commits.
-  - With `strict: true`, a missing or misspelled named parameter throws. Without it, the parameter silently binds `NULL`.
-  - Named parameter keys can include the prefix (`$`, `:` or `@`) or omit it. If the object has both forms, the prefixed key wins.
+- With `strict: true`, a missing or misspelled named parameter throws. Without it, the parameter silently binds `NULL`.
+- Named parameter keys can include the prefix (`$`, `:` or `@`) or omit it. If the object has both forms, the prefixed key wins.
   With `strict: true`, the unprefixed key wins.
 
-  **6. Next.js 16**
-  Source: https://nextjs.org/docs/app/api-reference/file-conventions/proxy
-  - The `middleware` convention is "deprecated and has been renamed to `proxy`". Version history: "v16.0.0: Middleware is deprecated
+**6. Next.js 16**
+Source: https://nextjs.org/docs/app/api-reference/file-conventions/proxy
+
+- The `middleware` convention is "deprecated and has been renamed to `proxy`". Version history: "v16.0.0: Middleware is deprecated
   and renamed to Proxy. Proxy defaults to the Node.js runtime".
-  - The `runtime` config option isn't available in proxy files, and setting it throws an error.
-  - The codemod is `npx @next/codemod@canary middleware-to-proxy .`.
-  - Without a `matcher`, proxy runs on every request, including static assets. Use a negative-lookahead matcher that excludes `api`,
+- The `runtime` config option isn't available in proxy files, and setting it throws an error.
+- The codemod is `npx @next/codemod@canary middleware-to-proxy .`.
+- Without a `matcher`, proxy runs on every request, including static assets. Use a negative-lookahead matcher that excludes `api`,
   `_next/static`, `_next/image` and so on.
-  - The proxy docs say nothing about `serverExternalPackages` or `bun:sqlite`. The better-auth docs only say to use `bunx --bun` for
+- The proxy docs say nothing about `serverExternalPackages` or `bun:sqlite`. The better-auth docs only say to use `bunx --bun` for
   the CLI.
-```
+
+````
 
 So I updated the tools line in the `DocExplorer` subagent like this:
 
 ```markdown
 tools: WebFetch, WebSearch, Skill, MCPSearch, mcp__context7__resolve-library-id, mcp__context7__query-docs
-```
+````
 
 #### About how I got `mcp__context7__resolve-library-id` and `mcp__context7__query-docs`
 
@@ -1602,10 +1624,10 @@ I checked with Claude, and learned that:
 ```markdown
 The tools: line needs the full tool names, not the server name. In Claude Code, MCP tools are named like this:
 
-mcp__<server name>__<tool name>
+mcp**<server name>**<tool name>
 ```
 
-- Step 1: get the exact tool names. 
+- Step 1: get the exact tool names.
 
 In `/mcp`, select `context7` and press Enter. It will list the two tools.
 
@@ -1613,12 +1635,12 @@ In `/mcp`, select `context7` and press Enter. It will list the two tools.
 
 ![Pic29](/demo/Screenshot%202026-11-25%20173017.png)
 
-- Step 2: update the `tools` line with the exact tool names. 
+- Step 2: update the `tools` line with the exact tool names.
 
 For example:
 
 ```markdown
-tools: WebFetch, WebSearch, mcp__context7__resolve-library-id, mcp__context7__query-docs
+tools: WebFetch, WebSearch, mcp**context7**resolve-library-id, mcp**context7**query-docs
 ```
 
 Now I can see my subagent connecting with context7:
@@ -1630,19 +1652,19 @@ Back to the prompt and the Encouraging Agent Usage section.
 So I prompt this again:
 
 ```bash
-❯ We're building @SPEC.MD .                                                                                                         
-                                                                                                                                    
-  Please evaluate the existing codebase to check whether authentication and database access are implemented correctly (in line with 
-  the expectations explained in SPEC.MD and the official documentation for the libraries / technologies used).       
+❯ We're building @SPEC.MD .
+
+  Please evaluate the existing codebase to check whether authentication and database access are implemented correctly (in line with
+  the expectations explained in SPEC.MD and the official documentation for the libraries / technologies used).
 ```
 
 Here's the new output:
 
 ```bash
-❯ We're building @SPEC.MD .                                                                                                         
-                                                                                                                                    
-  Please evaluate the existing codebase to check whether authentication and database access are implemented correctly (in line with 
-  the expectations explained in SPEC.MD and the official documentation for the libraries / technologies used).                      
+❯ We're building @SPEC.MD .
+
+  Please evaluate the existing codebase to check whether authentication and database access are implemented correctly (in line with
+  the expectations explained in SPEC.MD and the official documentation for the libraries / technologies used).
   ⎿  Read SPEC.MD (580 lines)
 
 ● Bash(cd "C:/Users/Li-Ting/Documents/Projects/Claude-Code-The-Practical-Guide/starting-project" && find . -path ./node_modules
@@ -1661,7 +1683,7 @@ Here's the new output:
 ✻ Waiting for 1 background agent to finish
 
 › Message from @DocsExplorer (ctrl+o to expand)
-  
+
 ● The auth and database code is set up correctly and matches SPEC.MD and the current docs. The gaps are configuration and route
   protection, not mistakes in the code. I checked by reading the files and comparing them with the docs; I didn't runthe app.
 
@@ -1735,7 +1757,6 @@ Agent Skills Visualisation:
 
 https://maxeddraw.com/share/deTk1yBObotJnzkFR39I15Ksgr37zUvr
 
-
 ### Adding Custom Skills
 
 I can add local skills that are available for the current project.
@@ -1771,7 +1792,7 @@ It seems that only the `description` field is required now:
 
 https://code.claude.com/docs/en/skills#frontmatter-reference
 
-As the doc said for the `description` field: What the skill does and when to use it. Claude uses this to decide when to apply the skill. 
+As the doc said for the `description` field: What the skill does and when to use it. Claude uses this to decide when to apply the skill.
 
 ![Pic32](/demo/Screenshot%202026-11-28%20140045.png)
 
@@ -1984,7 +2005,6 @@ Then it gives me a new plan:
 
 Now let it run and make edits.
 
-
 While it's working/running, I can always send a prompt to CC and it will inject the prompt when it has time:
 
 ```bash
@@ -2073,7 +2093,7 @@ Then hit `sign out` button, I can come back to this Landing Page with no error l
 
 Commands are called with `/` and they're like certain extra features CC can use. They can be built-in ones or custom ones.
 
-For example, `/init` which helps generate the `CLAUDE.md`. `/config` allows me to view and tweak the configuration. `/clear` helps clear the context. 
+For example, `/init` which helps generate the `CLAUDE.md`. `/config` allows me to view and tweak the configuration. `/clear` helps clear the context.
 
 But my skills will also show up as commands here. Note that I need to call `$claude` to start a Claude Code session in the root project like `$cd starting-project/`, then do `$claude`!
 
@@ -2098,3 +2118,138 @@ The official docs say custom commands have been merged into skills. The docs als
 A second signal from the docs: make a skill when you keep pasting the same instructions or checklist into chat, or when a CLAUDE.md section has become a procedure. The reason is cost. A skill's body only loads when it is used, but CLAUDE.md loads every session.
 
 The docs suggest you keep SKILL.md under 500 lines and put detail in separate files.
+
+### Iterating On The Demo App
+
+I will start adding main features as now I have CLAUDE.md and a few skills files set up.
+
+Remember to run up the app:
+
+```bash
+cd starting-project/
+bun run dev
+```
+
+And run `$claude` in another terminal inside the `starting-project/`.
+
+First, only the authenticated user can go to the dashboard screen. Then create a manage notes.
+
+Run this prompt in the plan mode:
+
+```bash
+We added authentication (see @app/authenticate/page.tsx , @lib/auth.ts ).
+
+As a next step, add the following features:
+- after successful authentication, redirect the user to "/dashboard"
+- protect "/dashboard" and all other note-related routes (except the publicly shared notes route) from unauthenticated access => add protection on a per-route level (NOT via layout)
+
+Use modern Next.js features and focus on writing clean, efficient React / Next.js code.
+```
+
+Without that prompt then a non-authenticated user can directly go to `http://localhost:3000/notes/2`:
+
+![Pic45](/demo/Screenshot%202026-12-02%20220330.png)
+
+Response - plan to review:
+
+```bash
+ Ready to code?
+
+ Here is Claude's plan:
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Plan: post-auth redirect + per-route protection
+
+ Context
+
+ Auth exists (better-auth, lib/auth.ts, lib/auth-actions.ts). Need: redirect to /dashboard after sign-in/up, and server-side guards on each protected route (not via a layout). /p/[slug] stays public.
+
+ Current state (findings)
+
+ - Redirect after auth: already done — signInAction / signUpAction call redirect("/dashboard") (lib/auth-actions.ts:52,79). /authenticate already bounces signed-in users. No change needed.
+ - /dashboard has an inline ad-hoc check (app/dashboard/page.tsx:11-12).
+ - /notes/[id] is unprotected (app/notes/[id]/page.tsx).
+ - No /api/notes handlers exist yet.
+
+ Changes
+
+ 1. lib/auth.ts
+    - Wrap getSession with React cache() so multiple calls per request (page + generateMetadata + components) hit better-auth once.
+    - Add requireUser(): Promise<Session["user"]> — returns user or redirect("/authenticate") (return type never branch narrows, no null checks at call sites). Mark file import "server-only" if package
+      available (else skip).
+ 2. app/dashboard/page.tsx — replace getCurrentUser() + if (!user) redirect(...) with const user = await
+    requireUser();. Drop redirect import.
+ 3. app/notes/[id]/page.tsx — call await requireUser() first (in parallel with params via Promise.all).
+ 4. /p/[slug] — untouched (public).
+ 5. Future /api/notes handlers: note in plan only — they'll return 401 via getSession() (no redirect); not implemented now since routes don't exist.
+
+ No proxy.ts/middleware and no layout guard, per request.
+
+ Docs check (per CLAUDE.md)
+
+ Before editing, use DocsExplorer to confirm: Next.js 16 redirect/cache usage in Server Components, and better-auth auth.api.getSession in Next.js App Router.
+
+ Verification
+
+ - bun x tsc --noEmit and bun run lint.
+ - bun run dev: signed out → /dashboard and /notes/abc redirect to /authenticate; /p/xyz loads. Sign up / sign in → lands on /dashboard. Signed in → /notes/abc renders.
+```
+
+Approve.
+
+Once finished:
+
+```bash
+Agent "Verify Next16/better-auth docs" finished · 17s
+
+/dashboard and /notes/[id] now each check for a signed-in user themselves (no layout guard), and signed-out visitors get sent to /authenticate. Type-check and lint pass, but I haven't run the app to click through the redirects.
+
+- Redirect after sign-in: this already worked. Sign-in and sign-up both send you to /dashboard (lib/auth-actions.ts:52,79), so I didn't change it.
+- lib/auth.ts: added requireUser(), which returns the current user or redirects to /authenticate. I also wrapped getSession in React's cache(), so the session is only fetched once per page render no matter how many places ask for it.
+- app/dashboard/page.tsx: the hand-written check is replaced with await requireUser().
+- app/notes/[id]/page.tsx: this page had no protection before. It now calls requireUser().
+- /p/[slug]: unchanged, so shared notes stay public.
+
+The official docs (Next.js 16, React, better-auth) match this approach. Two things I left out:
+- server-only package: Next.js recommends importing it in lib/auth.ts so the file can never end up in browser code. It isn't installed, so I skipped it; bun add server-only would let me add it.
+- /api/notes routes: these don't exist yet. When we build them, they'll need their own check that returns a 401 error rather than a redirect.
+```
+
+Approve.
+
+Try this Verification step myself - run `$bun run dev`:
+
+```bash
+bun run dev: signed out → /dashboard and /notes/abc redirect to /authenticate; /p/xyz loads. Si
+gn up / sign in → lands on /dashboard. Signed in → /notes/abc renders.
+```
+
+Before testing the authentication, remember to clear the better-auth access token saved here:
+
+![Pic46](/demo/Screenshot%202026-12-02%20221208.png)
+
+Scenarios - use `test@gmail.com` and `12345678` to login the sign in portal which is run up by a local bun server:
+
+- Signed out → /dashboard and /notes/1 redirect to /authenticate → done
+- /p/xyz loads as it's for public notes. → done
+- Sign up / sign in → lands on /dashboard. → done
+- Signed in → /notes/1 renders. → done
+
+So currently `http://localhost:3000/` which is the landing page looks like this:
+
+![Pic47](/demo/Screenshot%202026-12-02%20222133.png)
+
+`http://localhost:3000/authenticate` looks like this:
+
+![Pic49](/demo/Screenshot%202026-12-02%20222203.png)
+
+`http://localhost:3000/dashboard` looks like this:
+
+![Pic48](/demo/Screenshot%202026-12-02%20221953.png)
+
+`http://localhost:3000/notes/1` looks like this:
+
+![Pic49](/demo/Screenshot%202026-12-02%20222246.png)
+
+`http://localhost:3000/p/1` looks like this:
+
+![Pic50](/demo/Screenshot%202026-12-02%20222328.png)
