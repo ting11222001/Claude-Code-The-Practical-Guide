@@ -24,3 +24,40 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* TipTap editor content (no @tailwindcss/typography installed) */
+@layer components {
+  .tiptap > * + * {
+    @apply mt-3;
+  }
+  .tiptap h1 {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+  .tiptap h2 {
+    @apply text-xl font-semibold tracking-tight;
+  }
+  .tiptap h3 {
+    @apply text-lg font-semibold;
+  }
+  .tiptap ul {
+    @apply list-disc pl-6;
+  }
+  .tiptap ol {
+    @apply list-decimal pl-6;
+  }
+  .tiptap code {
+    @apply rounded bg-neutral-100 px-1 py-0.5 font-mono text-[0.9em] dark:bg-neutral-800;
+  }
+  .tiptap pre {
+    @apply overflow-x-auto rounded-md bg-neutral-900 p-3 font-mono text-neutral-100 dark:bg-neutral-950;
+  }
+  .tiptap pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+  .tiptap hr {
+    @apply my-4 border-neutral-300 dark:border-neutral-700;
+  }
+  .tiptap blockquote {
+    @apply border-l-4 border-neutral-300 pl-3 text-neutral-600 dark:border-neutral-700 dark:text-neutral-400;
+  }
+}

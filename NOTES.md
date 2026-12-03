@@ -2253,3 +2253,314 @@ So currently `http://localhost:3000/` which is the landing page looks like this:
 `http://localhost:3000/p/1` looks like this:
 
 ![Pic50](/demo/Screenshot%202026-12-02%20222328.png)
+
+Next, clear my context window.
+
+Run this prompt in the plan mode:
+
+```bash
+Add the following features to our web app:
+- header component with title logo ("NextNotes") which links to "/dashboard" (using Next <Link>)
+- On @app/dashboard/page.tsx , add "New Note" link that links to the appropriate route
+- On the "New Note" route, add a <form> with the title input and rich text content input
+- Implment form submission handling + insert data into database
+
+Ensure modern, clean React & Next.js code with accessible JSX and clean, modern Tailwind styling.
+```
+
+CC will give me a plan and ask me if I'd like to proceed:
+
+```bash
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Ready to code?
+
+ Here is Claude's plan:
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Plan: Header, "New Note" route, note form + DB insert
+
+ Context
+
+ App has auth + DB schema (lib/db.ts, notes table) but no note creation. Add a global header, a "New Note" entry
+ point on the dashboard, a create-note form (title + TipTap rich text), and a server-side handler that inserts
+ into notes.
+
+ Files
+
+ New
+ - components/SiteHeader.tsx (server) — <header> with <Link href="/dashboard">NextNotes</Link> as logo/title
+   inside a <nav aria-label="Main">. Rendered in app/layout.tsx above {children}. Also fix layout metadata title
+   (template: "%s · NextNotes", default "NextNotes").
+ - lib/notes.ts — Note type + createNote(userId, { title?, contentJson? }) per SPEC §6.2: crypto.randomUUID() id,
+   default title "Untitled note", default empty doc {"type":"doc","content":[]}, raw SQL INSERT ... RETURNING *
+   via get() from lib/db.ts, row → camelCase mapper (reused later by other repo fns).
+ - lib/note-actions.ts ("use server") — createNoteAction(prevState, formData): requireUser() (from lib/auth.ts),
+   zod-validate title (trimmed, ≤200, empty → default) and contentJson (string, size-capped, JSON.parse → object
+   with type: "doc"), call createNote, revalidatePath("/dashboard"), then redirect( outside any try/catch, as
+   \/notes/${id}`). Returns { error, title }state on validation failure (mirrorslib/auth-actions.ts` pattern).
+ - components/NoteEditor.tsx (client) — TipTap useEditor with StarterKit.configure({ heading: { levels: [1,2,3]
+   }, link: false, underline: false }) (v3 StarterKit already includes code, codeBlock, bulletList,
+   horizontalRule; Link/Underline are not in the spec, so they're turned off), immediatelyRender: false,
+   editorProps.attributes for aria-labelledby + aria-multiline + classes. Toolbar (role="toolbar", aria-label)
+   with buttons per SPEC §9.2, aria-pressed from useEditorState selector. Props: labelId, onChange(json).
+ - components/NoteForm.tsx (client) — useActionState(createNoteAction); <form> with labeled title <input
+   name="title">, editor label + NoteEditor, hidden <input name="contentJson"> holding stringified editor JSON,
+   role="alert" error region, submit button with pending state. Styling reuses tokens from
+   components/AuthForm.tsx.
+ - app/notes/new/page.tsx — requireUser(), metadata "New note", renders heading + NoteForm. Static new segment
+   takes precedence over app/notes/[id].
+
+ Modified
+ - app/layout.tsx — render SiteHeader, metadata.
+ - app/dashboard/page.tsx — add primary-styled <Link href="/notes/new">New Note</Link> next to Sign out.
+ - app/globals.css — minimal .tiptap content styles (h1–h3, ul, code, pre, hr, focus) since
+   @tailwindcss/typography isn't installed.
+
+ Notes
+
+ - After create, redirect to /notes/[id] (currently a stub page; editor page is a later step).
+ - No new dependencies.
+
+ Verification
+
+ - bun x tsc --noEmit, bun run lint.
+ - bun run dev: sign in → header logo links to /dashboard → "New Note" → enter title + formatted content → submit
+   → redirected to /notes/<id>; confirm row via bun -e query on data/app.db (SELECT title, content_json FROM
+   notes).
+ - Submit with empty title → saved as "Untitled note". Visit /notes/new signed out → redirected to /authenticate.
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Claude has written up a plan and is ready to execute. Would you like to proceed?
+
+   1. Yes, and use auto mode
+   2. Yes, manually approve edits
+ ❯ 3. Also, add a logout button to the header when the user is authenticated.
+```
+
+And then prompt:
+
+```bash
+Also, add a logout button to the header when the user is authenticated.
+```
+
+![Pic51](/demo/Screenshot%202026-12-03%20214916.png)
+
+Then CC will write a new plan:
+
+```bash
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Ready to code?
+
+ Here is Claude's plan:
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Plan: Header, "New Note" route, note form + DB insert
+
+ Context
+
+ App has auth + DB schema (lib/db.ts, notes table) but no note creation. Add a global header, a "New Note" entry
+ point on the dashboard, a create-note form (title + TipTap rich text), and a server-side handler that inserts
+ into notes.
+
+ Files
+
+ New
+ - components/SiteHeader.tsx (async server component): a <header> with <Link href="/dashboard">NextNotes</Link>
+   as the logo/title, inside <nav aria-label="Main">. It calls getCurrentUser() from lib/auth.ts, which is cached
+   per request. When a user is signed in, the header shows a <form action={signOutAction}> with a "Log out"
+   submit button (signOutAction comes from lib/auth-actions.ts). Signed-out visitors see only the logo. Rendered
+   in app/layout.tsx above {children}. Also fix layout metadata title (template: "%s · NextNotes", default
+   "NextNotes").
+ - lib/notes.ts — Note type + createNote(userId, { title?, contentJson? }) per SPEC §6.2: crypto.randomUUID() id,
+   default title "Untitled note", default empty doc {"type":"doc","content":[]}, raw SQL INSERT ... RETURNING *
+   via get() from lib/db.ts, row → camelCase mapper (reused later by other repo fns).
+ - lib/note-actions.ts ("use server") — createNoteAction(prevState, formData): requireUser() (from lib/auth.ts),
+   zod-validate title (trimmed, ≤200, empty → default) and contentJson (string, size-capped, JSON.parse → object
+   with type: "doc"), call createNote, revalidatePath("/dashboard"), then redirect( outside any try/catch, as
+   \/notes/${id}`). Returns { error, title }state on validation failure (mirrorslib/auth-actions.ts` pattern).
+ - components/NoteEditor.tsx (client) — TipTap useEditor with StarterKit.configure({ heading: { levels: [1,2,3]
+   }, link: false, underline: false }) (v3 StarterKit already includes code, codeBlock, bulletList,
+   horizontalRule; Link/Underline are not in the spec, so they're turned off), immediatelyRender: false,
+   editorProps.attributes for aria-labelledby + aria-multiline + classes. Toolbar (role="toolbar", aria-label)
+   with buttons per SPEC §9.2, aria-pressed from useEditorState selector. Props: labelId, onChange(json).
+ - components/NoteForm.tsx (client) — useActionState(createNoteAction); <form> with labeled title <input
+   name="title">, editor label + NoteEditor, hidden <input name="contentJson"> holding stringified editor JSON,
+   role="alert" error region, submit button with pending state. Styling reuses tokens from
+   components/AuthForm.tsx.
+ - app/notes/new/page.tsx — requireUser(), metadata "New note", renders heading + NoteForm. Static new segment
+   takes precedence over app/notes/[id].
+
+       takes precedence over app/notes/[id].
+
+     Modified
+     - app/layout.tsx — render SiteHeader, metadata.
+     - app/dashboard/page.tsx — remove its Sign out form, because the header now has one. Add a primary-styled
+       <Link href="/notes/new">New Note</Link> in its place.
+     - app/globals.css — minimal .tiptap content styles (h1–h3, ul, code, pre, hr, focus) since
+       @tailwindcss/typography isn't installed.
+
+     Notes
+
+     - After create, redirect to /notes/[id] (currently a stub page; editor page is a later step).
+     - No new dependencies.
+
+     Verification
+
+     - bun x tsc --noEmit, bun run lint.
+     - bun run dev: sign in → header logo links to /dashboard → "New Note" → enter title + formatted content →
+       submit → redirected to /notes/<id>; confirm row via bun -e query on data/app.db (SELECT title, content_json
+       FROM notes).
+     - Header shows "Log out" only when signed in, and clicking it goes to /, where the header shows the logo
+       only.
+     - Submit with empty title → saved as "Untitled note". Visit /notes/new signed out → redirected to
+       /authenticate.
+```
+
+Then, once I select 'Yes go ahead with auto edits on.', it will then start coding.
+
+Once it finished, it will tell me this:
+
+```bash
+● I've built the header, the "New Note" page, the note form and the database insert. Type-check, lint and
+  production build all pass. I haven't run the browser flow (sign in → create a note → check the new row).
+
+  New files
+  - components/SiteHeader.tsx: the "NextNotes" logo links to /dashboard. A "Log out" button appears only when
+    you're signed in.
+  - app/notes/new/page.tsx: the New Note page. It requires sign-in and shows the form.
+  - components/NoteForm.tsx: the form, with a title input and the rich text editor. It shows a validation error,
+    and the button reads "Saving…" while it submits.
+  - components/NoteEditor.tsx: the TipTap rich text editor with the toolbar from the spec. Toolbar buttons show
+    when their formatting is on.
+  - lib/note-actions.ts: handles the submit. It checks you're signed in, validates the title and content with zod,
+    saves the note, and opens /notes/<id>.
+  - lib/notes.ts: createNote inserts the row into notes with raw SQL. An empty title is saved as "Untitled note".
+  - lib/note-defaults.ts: shared defaults kept apart from lib/notes.ts, because that file uses the database and
+    the browser can't load it.
+
+  Changed files
+  - app/layout.tsx: renders the header and sets page titles to the form "… · NextNotes".
+  - app/dashboard/page.tsx: the "Sign out" button is gone because the header now has "Log out". A "New Note" link
+    takes its place.
+  - app/globals.css: basic styles for editor content (headings, lists, code), since the Tailwind typography plugin
+    isn't installed.
+
+  Worth knowing
+  - After you create a note, /notes/<id> is still the placeholder page. The note editor page comes in a later
+    step.
+  - The build warns that BETTER_AUTH_SECRET is too short and too predictable. This was already the case before
+    these changes, but it needs fixing before production.
+```
+
+Testing it myself.
+
+Go to the landing page:
+
+![Pic52](/demo/Screenshot%202026-12-03%20215405.png)
+
+Click on `NextNotes` logo and it would redirect me to `/dashboard` route but I haven't logged in yet, so quick be redirected to the `/authenticate` route:
+
+![Pic53](/demo/Screenshot%202026-12-03%20215417.png)
+
+Once I log in with `test@gmail.com` and `12345678`, I can see the header now has a `log out` button:
+
+![Pic54](/demo/Screenshot%202026-12-03%20215617.png)
+
+Then I notice that my landing page should be fancier so I prompt it like this:
+
+```bash
+Update my landing page.
+
+Layout:
+- Full-screen dark background (near black, around #0a0a0a)
+- All content centred horizontally, and sitting a little below the vertical middle
+
+Content, top to bottom:
+1. Heading: "Welcome to Notes"
+   - Very large, bold, white or off-white
+   - Clean sans serif font (Inter, Helvetica or system font)
+2. Subtitle: "A simple note-taking app with rich text editing and public sharing."
+   - Medium size, muted grey (around #a0a0a0)
+   - Max width about 600px so it wraps onto two lines
+   - Some space between heading and subtitle
+3. Two buttons side by side, with a small gap between them:
+   - "Log in": solid black fill, white text, no visible border, rounded corners
+   - "Sign up": dark grey fill, white text, thin light grey border, rounded corners
+   - Both buttons the same height, generous padding, pointer cursor on hover
+   - Subtle hover effect (slightly lighter background)
+
+Other requirements:
+- Responsive. On mobile, shrink the heading and stack the buttons vertically at full width.
+- "Log in" links to /login and "Sign up" links to /signup.
+- Use the existing framework, styling approach and components in this project. Do not add new libraries.
+```
+
+Then it asked for clarifications which was about none of these routes `/login` or `/signup` exists.
+
+So I told it to reuse the existing ones.
+
+After that input, now the plan becomes:
+
+```bash
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Ready to code?
+
+ Here is Claude's plan:
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Plan: Landing page redesign
+
+ Context
+
+ app/page.tsx is still a placeholder ("Landing page"). Replace it with a dark, centred hero: a heading, a
+ subtitle and Log in / Sign up buttons. Per your answer, the buttons link to the existing auth routes, not to
+ /login and /signup.
+
+ Change (single file: app/page.tsx)
+
+ - Server component. Use next/link, Tailwind only, no new libraries.
+ - Add metadata title "Welcome". The layout's default title still applies elsewhere.
+ - Layout: <main> full-screen with min-h-dvh bg-[#0a0a0a] text-neutral-50.
+   - A flex column, centred horizontally with items-center text-center px-6.
+   - Placed slightly below the vertical middle: justify-center plus pt-[12vh], which pushes the centred content
+     down a little.
+ - Heading <h1> "Welcome to Notes"
+   - Sizes: text-4xl sm:text-6xl md:text-7xl.
+   - Style: font-bold tracking-tight text-neutral-50.
+   - Font: font-sans, which is mapped to Geist in globals.css. Geist is a clean sans already loaded, so no new
+     font.
+ - Subtitle <p>
+   - Text: "A simple note-taking app with rich text editing and public sharing."
+   - Style: mt-6 max-w-[600px] text-lg sm:text-xl text-[#a0a0a0].
+ - Buttons are inside <nav aria-label="Get started">.
+   - Container: mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row. On mobile they stack at full width; from
+     sm up they sit side by side.
+   - Shared button classes:
+     - inline-flex h-12 items-center justify-center rounded-lg px-8 text-base font-medium text-white
+     - cursor-pointer transition-colors
+     - focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
+   - Log in → /authenticate?mode=signin.
+     - Style: bg-black border border-transparent hover:bg-neutral-900.
+     - The transparent border keeps both buttons the same height.
+   - Sign up → /authenticate?mode=signup.
+     - Style: bg-neutral-800 border border-neutral-500 hover:bg-neutral-700.
+   - Links use the object form href={{ pathname: "/authenticate", query: { mode } }}, the same as
+     app/authenticate/page.tsx.
+
+ Notes
+
+ - The solid black "Log in" fill is nearly the same colour as the #0a0a0a background, as specified. The button
+   stays readable by its white text, but you may want a lighter fill later.
+ - The global SiteHeader (from app/layout.tsx) still renders above the page. Signed-out visitors see only the
+   logo.
+```
+
+So the landing page now has a new look:
+
+![Pic55](/demo/Screenshot%202026-12-03%20221236.png)
+
+And click on log in button will come to this screen, `http://localhost:3000/authenticate?mode=signin`:
+
+![Pic56](/demo/Screenshot%202026-12-03%20221423.png)
+
+And click on sign up button will come to this screen, `http://localhost:3000/authenticate?mode=signup`:
+
+![Pic57](/demo/Screenshot%202026-12-03%20221450.png)

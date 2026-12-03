@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { signOutAction } from "@/lib/auth-actions";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -13,14 +13,12 @@ export default async function DashboardPage() {
     <main className="mx-auto max-w-3xl p-6">
       <header className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <form action={signOutAction}>
-          <button
-            type="submit"
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium transition hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-900 dark:focus-visible:outline-neutral-100"
-          >
-            Sign out
-          </button>
-        </form>
+        <Link
+          href="/notes/new"
+          className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300 dark:focus-visible:outline-neutral-100"
+        >
+          New Note
+        </Link>
       </header>
       <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
         Signed in as {user.email}
