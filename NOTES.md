@@ -2564,3 +2564,147 @@ And click on log in button will come to this screen, `http://localhost:3000/auth
 And click on sign up button will come to this screen, `http://localhost:3000/authenticate?mode=signup`:
 
 ![Pic57](/demo/Screenshot%202026-12-03%20221450.png)
+
+Next, check if the New Note screen from dashboard is done - yes, click on the New Note button on the `/dashboard` will lead to:
+
+![Pic58](/demo/Screenshot%202026-12-04%20181916.png)
+
+For the rich text editor, I would like to add a toolbar.
+
+So in plan mode, prompt:
+
+```bash
+On the new note (or edit note) page, add a toolbar that exposes the TipTap tools we want in our app (see @SPEC.MD) and makes using them simple.
+```
+
+Plan from CC:
+
+```bash
+● DocsExplorer(TipTap v3 keyboard shortcuts)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● I've written the draft toolbar plan. I'm waiting on the TipTap docs check of the keyboard shortcuts before I
+  finalize it.
+
+✻ Waiting for 1 background agent to finish
+
+● Agent "TipTap v3 keyboard shortcuts" finished · 46s
+
+● Updated plan
+  ⎿  /plan to preview
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Ready to code?
+
+ Here is Claude's plan:
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Plan: Easier-to-use editor toolbar
+
+ Context
+
+ components/NoteEditor.tsx already has a basic toolbar, visible in your screenshot of /notes/new. It covers every
+ tool in SPEC §9.2: B, I, P, H1–H3, list, inline code, code block and horizontal rule. It is hard to use for a
+ few reasons:
+ - The labels are cryptic (<>, { }, ―).
+ - Nothing shows the keyboard shortcuts.
+ - Every button is a separate Tab stop.
+ - The toolbar scrolls away on long notes.
+ - There's no undo/redo.
+
+ This plan turns it into a reusable, clearer toolbar, ready for the future edit page at /notes/[id].
+
+ Changes
+
+ New components/EditorToolbar.tsx (client): move Toolbar and ToolbarButton out of NoteEditor.tsx and improve
+ them.
+ - Groups, each a role="group" with an aria-label and divider lines between them:
+   - History: Undo, Redo.
+   - Text: Bold, Italic, Inline code.
+   - Blocks: Normal text, H1, H2, H3.
+   - Insert: Bullet list, Code block, Horizontal rule.
+ - Clear icons: small inline SVG icons (no new dependency) with aria-hidden. Headings and "Normal text" keep
+   their short text labels (H1, H2, H3, ¶).
+ - Shortcut hints: each button's tooltip shows its TipTap shortcut, e.g. "Bold (Ctrl+B)". A platform check shows
+   ⌘ on Mac. Buttons also get an aria-keyshortcuts attribute.
+   - Shortcuts, confirmed in the TipTap v3 docs (Mod is Ctrl, or ⌘ on Mac):
+
+ | Tool         | Shortcut          |
+ |--------------|-------------------|
+ | Bold         | Mod+B             |
+ | Italic       | Mod+I             |
+ | Inline code  | Mod+E             |
+ | Code block   | Mod+Alt+C         |
+ | H1 / H2 / H3 | Mod+Alt+1 / 2 / 3 |
+ | Normal text  | Mod+Alt+0         |
+ | Bullet list  | Mod+Shift+8       |
+ | Undo         | Mod+Z             |
+ | Redo         | Mod+Shift+Z       |
+
+   - Horizontal rule has no shortcut, so its button gets no hint.
+   - Can-run checks use editor.can().toggleBold() and editor.can().undo(), with no .focus() in the check.
+ - Keyboard navigation, following the ARIA toolbar pattern:
+   - The whole toolbar is one Tab stop.
+   - ←/→ moves between buttons, and Home/End jump to the first and last button.
+   - Done with a roving tabIndex and a useRef list, with no effects.
+ - Active state: buttons stay highlighted while their formatting is on, as now (aria-pressed via useEditorState).
+ - Disabled state: Undo and Redo, plus any command that can't run where the cursor is, are disabled through
+   editor.can() read in the same useEditorState selector.
+ - Hold the cursor: clicking a button doesn't pull the cursor out of the text (onMouseDown={e =>
+   e.preventDefault()}), so the cursor and selection stay where they were.
+ - Sticky: the toolbar stays at the top of the screen while you scroll a long note (sticky top-0 z-10, with a
+   background colour).
+
+ components/NoteEditor.tsx
+ - Import EditorToolbar.
+ - Remove overflow-hidden from the wrapper, because it would stop the toolbar staying put on scroll. Use
+   rounded-t-md on the toolbar instead.
+ - The editor instance stays owned here, so a future edit page can reuse NoteEditor together with initialContent.
+
+ app/globals.css: no change needed.
+```
+
+So I said 'Yes, allow auto edits on', and once done, here's the response:
+
+```bash
+● I've reworked the toolbar on the New Note page. It lives in a new components/EditorToolbar.tsx, and
+  components/NoteEditor.tsx now uses it. Type-check passes, and ESLint passes when run as bun x eslint .. I
+  haven't tried the toolbar in a browser, so how it looks and behaves is still unchecked.
+
+  The toolbar has every tool from SPEC.MD, plus undo and redo, which weren't there before. The buttons sit in four
+  groups: History (undo, redo), Text style (bold, italic, inline code), Block type (normal text, H1–H3) and
+  Insert (bullet list, code block, horizontal rule).
+
+  What makes it easier to use:
+  - Clear icons: the cryptic <>, { } and ― labels are now small icons I drew inline, so there's no new library.
+    Hovering any button shows its name and keyboard shortcut, e.g. "Bold (Ctrl+B)", with ⌘ on a Mac. I checked the
+    shortcuts against the TipTap docs.
+  - Button states: a button stays highlighted while its formatting is on. Undo, Redo and any tool that can't apply
+    where the cursor is are greyed out.
+  - Selection kept: clicking a button no longer takes the cursor out of the text, so your selection stays.
+  - Keyboard: Tab reaches the toolbar once, then the arrow keys and Home/End move between buttons.
+  - Sticky: the toolbar stays at the top of the screen when you scroll a long note.
+  - Reusable: it's a separate component, so the future edit page at /notes/[id] can use it too.
+
+  Lint problem: bun run lint now exits with "bun: unknown error" and no lint output. Calling ESLint through Node
+  instead showed that a Windows Application Control policy is blocking the eslint.exe file the script runs. That's
+  a machine setting, not a problem in the code. Until it's sorted out, bun x eslint . works.
+```
+
+I'm verifying it with its suggestetd verification steps:
+
+```bash
+- bun run dev → /notes/new:
+       - Each button applies its format and highlights while that format is active.
+       - The shortcut tooltips match what the shortcuts really do.
+       - Tab lands on the toolbar once, and ←/→/Home/End move between buttons.
+       - Undo and Redo are disabled when there is nothing to undo or redo.
+       - The toolbar stays visible while scrolling a long note.
+       - Submitting still saves the formatted content.
+```
+
+Yes, each button is applying its effect on my content:
+
+![Pic59](/demo/Screenshot%202026-12-04%20183156.png)
