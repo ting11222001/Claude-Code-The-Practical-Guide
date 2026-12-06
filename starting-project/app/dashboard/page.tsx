@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NoteList } from "@/components/NoteList";
 import { requireUser } from "@/lib/auth";
+import { getNotesByUser } from "@/lib/notes";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -8,6 +10,7 @@ export const metadata: Metadata = {
 
 export default async function DashboardPage() {
   const user = await requireUser();
+  const notes = await getNotesByUser(user.id);
 
   return (
     <main className="mx-auto max-w-3xl p-6">
@@ -23,6 +26,9 @@ export default async function DashboardPage() {
       <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
         Signed in as {user.email}
       </p>
+      <section aria-label="Your notes" className="mt-6">
+        <NoteList notes={notes} />
+      </section>
     </main>
   );
 }

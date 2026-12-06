@@ -2716,3 +2716,127 @@ Yes, each button is applying its effect on my content:
 Indeed, for that reason, the "Custom Commands" feature has essentially been merged with "Skills". I.e., it still exists, you still can use it as shown in the next lecture BUT, as I also mention there, you could also use just "Skills".
 
 For that reason, the official Claude Code documentation no longer explicitly explains or mentions "Custom Commands". Hence this lecture, so that you don't wonder where that feature went. It's still there but you may simply just use "Skills" instead.
+
+### Building & Using Custom Commands (Prompt Templates)
+
+I'm going to skip this.
+
+### Using Screenshots For Prompting With Feedback
+
+Prompt this in the plan mode:
+
+```bash
+In our app, add the following features:
+- display all notes that belong to the logged in user on the "/dashboard" route
+- upon clicking on a note, link to the "viewing page"
+- on that viewing page, render the note (JSON => custom JSX elements, with proper styling)
+```
+
+The plan CC proposed:
+
+```bash
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Ready to code?
+
+ Here is Claude's plan:
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Plan: Dashboard note list + note viewing page
+
+ Context
+
+ Notes can be created (/notes/new → createNote → redirect to /notes/[id]), but /dashboard lists nothing and
+ /notes/[id] is a stub. Goal: list the logged-in user's notes on /dashboard, link each to /notes/[id], and render
+ the stored TipTap JSON there as custom, styled JSX (read-only, no TipTap runtime, no dangerouslySetInnerHTML).
+
+ Pre-step
+
+ Per CLAUDE.md, use DocsExplorer to confirm: TipTap v3 JSONContent type + StarterKit node/mark names; Next.js 16
+ notFound() / async params.
+
+ Changes
+
+ 1. lib/notes.ts — add repository functions (reuse query/get from lib/db.ts, toNote):
+    - getNotesByUser(userId) → NoteSummary[] (id, title, isPublic, updatedAt; no content), WHERE user_id = ?
+      ORDER BY updated_at DESC.
+    - getNoteById(userId, noteId) → Note | null, WHERE id = ? AND user_id = ?.
+ 2. lib/format-date.ts (new, small) — parse SQLite YYYY-MM-DD HH:MM:SS (UTC) to Date and format via
+    Intl.DateTimeFormat (dateStyle: "medium", timeStyle: "short"). Return ISO string too for <time dateTime>.
+ 3. components/NoteList.tsx (new, server component, per SPEC §8.3)
+    - Props: notes: NoteSummary[].
+    - <ul> of cards; each <Link href={/notes/${id}}> with title, <time> "Updated …", and a "Public" badge when
+      isPublic.
+    - Empty state: "No notes yet" + link to /notes/new.
+    - Styling matches existing neutral palette, dark mode, focus-visible outlines.
+ 4. app/dashboard/page.tsx — after requireUser(), call getNotesByUser(user.id) and render <NoteList> under the
+    header.
+ 5. components/NoteRenderer.tsx (new, server component)
+    - Props: contentJson: string. Safely JSON.parse (fallback: "Unable to display this note").
+    - Recursive renderNode(node: JSONContent, key) switch on type:
+      - doc → fragment; paragraph → <p>; heading (level 1–3, clamped) → <h2>/<h3>/<h4> (page title owns the
+        <h1>), styled like current H1/H2/H3 sizes
+      - bulletList → <ul list-disc>, orderedList → <ol list-decimal>, listItem → <li>
+      - codeBlock → <pre><code>; blockquote; horizontalRule → <hr>; hardBreak → <br>
+      - text → wrap by marks: bold→<strong>, italic→<em>, strike→<s>, code→<code>
+      - unknown node → render its children (or nothing); unknown mark → ignored
+    - Tailwind classes inline per element, mirroring the .tiptap rules in app/globals.css (spacing, code/pre
+      colors, dark mode). Text goes through React, so it's escaped (XSS-safe per SPEC §11).
+    - import type { JSONContent } from "@tiptap/react" (type-only, no client code pulled in).
+ 6. app/notes/[id]/page.tsx — replace stub:
+    - requireUser() + params; getNoteById(user.id, id) wrapped in React cache so generateMetadata (title = note
+      title) and page share one query; notFound() if null.
+    - Layout mx-auto max-w-3xl p-6: "← Back to dashboard" link, <article> with <h1> title, updated <time>, public
+      badge, then <NoteRenderer> in a card container.
+
+ Out of scope
+
+ Editing, delete, share toggle, /p/[slug] (NoteRenderer will be reusable there later).
+```
+
+I the selected yes and allow auto edits:
+
+```bash
+● The dashboard now lists the logged-in user's notes, and each one links to /notes/[id], which shows the note
+  read-only. Type-check, lint and bun run build all pass. I haven't tried it in the browser yet: signing in,
+  clicking through, and checking how it looks in light and dark mode.
+
+  What changed
+  - lib/notes.ts: two new queries, both limited to the logged-in user. getNotesByUser returns title, public flag
+    and last-updated time, newest first, without the note content. getNoteById returns one full note.
+  - lib/format-date.ts (new): formats the database timestamps, which are stored in UTC, as "Dec 6, 2026, 11:18 AM
+    UTC".
+  - components/NoteList.tsx (new): the list of note cards, each showing title, last-updated time and a "Public"
+    badge if shared. With no notes, it shows a message and a link to create the first one.
+  - app/dashboard/page.tsx: shows the list.
+  - components/NoteRenderer.tsx (new): turns the saved note into styled JSX, covering everything the editor
+    toolbar can produce. All text goes through React, so it's escaped and there's no dangerouslySetInnerHTML. If a
+    note can't be read it shows an error message, and an empty note says so.
+  - app/notes/[id]/page.tsx: replaces the placeholder with a "← Back to dashboard" link, the title, last-updated
+    time, the public badge and the rendered note in a card. The browser tab shows the note's title. A note that
+    doesn't exist or belongs to someone else returns a 404.
+
+  Headings inside a note are shifted down one level (an H1 in the editor becomes an <h2>) so the note title stays
+  the only <h1> on the page. They keep the same sizes as in the editor.
+
+  The build printed a warning that BETTER_AUTH_SECRET looks too weak. Fine for now, but generate a random one
+  before deploying.
+```
+
+Now a logged in user without a note can see this:
+
+![Pic60](/demo/Screenshot%202026-12-06%20214857.png)
+
+Then, go on to create a new note on `/notes/new`:
+
+![Pic61](/demo/Screenshot%202026-12-06%20215319.png)
+
+Click `create` and it redirects me to `/notes/ff4a2013-a723-4031-ad54-b09995cc3b00`:
+
+![Pic62](/demo/Screenshot%202026-12-06%20215410.png)
+
+The new is created successfully!
+
+Then, click `Back to dashboard` which will redirect user to `/dashboard`:
+
+![Pic63](/demo/Screenshot%202026-12-06%20215610.png)
+
+The note is clickable, and will redirect user to the detail screen of that note.

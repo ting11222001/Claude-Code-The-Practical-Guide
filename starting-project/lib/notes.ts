@@ -1,4 +1,4 @@
-import { get } from "./db";
+import { get, query } from "./db";
 import { DEFAULT_NOTE_TITLE, EMPTY_DOC_JSON } from "./note-defaults";
 
 export type Note = {
@@ -53,4 +53,35 @@ export async function createNote(
   );
   if (!row) throw new Error("Failed to create note.");
   return toNote(row);
+}
+
+export type NoteSummary = Pick<Note, "id" | "title" | "isPublic" | "updatedAt">;
+
+type NoteSummaryRow = Pick<NoteRow, "id" | "title" | "is_public" | "updated_at">;
+
+export async function getNotesByUser(userId: string): Promise<NoteSummary[]> {
+  const rows = query<NoteSummaryRow>(
+    `SELECT id, title, is_public, updated_at
+     FROM notes
+     WHERE user_id = ?
+     ORDER BY updated_at DESC, created_at DESC`,
+    [userId],
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    isPublic: row.is_public === 1,
+    updatedAt: row.updated_at,
+  }));
+}
+
+export async function getNoteById(
+  userId: string,
+  noteId: string,
+): Promise<Note | null> {
+  const row = get<NoteRow>(
+    `SELECT * FROM notes WHERE id = ? AND user_id = ?`,
+    [noteId, userId],
+  );
+  return row ? toNote(row) : null;
 }
