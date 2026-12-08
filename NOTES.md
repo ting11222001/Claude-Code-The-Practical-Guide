@@ -2840,3 +2840,140 @@ Then, click `Back to dashboard` which will redirect user to `/dashboard`:
 ![Pic63](/demo/Screenshot%202026-12-06%20215610.png)
 
 The note is clickable, and will redirect user to the detail screen of that note.
+
+Next, I can make the notes editable and deletable.
+
+Prompt in the plan mode:
+
+```bash
+In our app, make the notes editable and deletable.
+
+When viewing a note (as the creator of it), on that viewing page, there should be "Edit" and "Delete" buttons.
+
+"Edit" should be a link to the edit page where the note gets loaded into the TipTap editor. The title also should be editable.
+
+"Delete" should be a button that opens a confirmation <dialog>. Once confirmed, the note should be removed from the database and the user should be navigated back to the "/dashboard" route.
+```
+
+Here's the plan:
+
+```bash
+Here is Claude's plan:
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Plan: Edit & delete notes
+
+ Context
+
+ Notes can be created, listed and viewed (/notes/[id]), but not changed or removed. Add owner-only "Edit" (link
+ to /notes/[id]/edit, TipTap editor + title prefilled) and "Delete" (confirmation <dialog> → hard delete →
+ redirect to /dashboard) on the viewing page.
+
+ Pre-step
+
+ DocsExplorer: TipTap v3 useEditor content option (initial JSON) with immediatelyRender: false; Next 16 server
+ actions with .bind() args + redirect/revalidatePath; React 19 useActionState / useFormStatus.
+
+ Changes
+
+ 1. lib/notes.ts — add (all WHERE id = ? AND user_id = ?):
+    - updateNote(userId, noteId, { title, contentJson }) → UPDATE … SET title, content_json, updated_at =
+      datetime('now') … RETURNING * → Note | null.
+    - deleteNote(userId, noteId) → DELETE …, returns boolean (row changed).
+ 2. lib/note-actions.ts — reuse existing noteInputSchema + requireUser:
+    - updateNoteAction(noteId, prevState, formData) (bound id): validate; empty title → DEFAULT_NOTE_TITLE;
+      updateNote; notFound() if null; revalidatePath("/dashboard") + /notes/${id}; redirect(/notes/${id}).
+    - deleteNoteAction(noteId): deleteNote; revalidatePath("/dashboard"); redirect("/dashboard").
+    - Validate noteId with z.string().min(1) (actions are public endpoints).
+ 3. components/NoteEditor.tsx — add optional initialContent?: JSONContent prop passed as content to useEditor.
+ 4. components/NoteForm.tsx — generalize for create + edit:
+    - Props: action (default createNoteAction), initialTitle?, initialContentJson? (default EMPTY_DOC_JSON),
+      submitLabel / pending label.
+    - Seed contentJson state from initialContentJson; pass parsed JSON to NoteEditor; title
+      defaultValue={state.title ?? initialTitle}.
+    - Edit mode also shows a "Cancel" link back to /notes/[id].
+    - app/notes/new/page.tsx stays unchanged (defaults).
+ 5. app/notes/[id]/edit/page.tsx (new) — requireUser, getNoteById, notFound(); render <NoteForm
+    action={updateNoteAction.bind(null, note.id)} initialTitle initialContentJson submitLabel="Save changes" />.
+    Metadata "Edit: {title}". Share the cached lookup pattern from app/notes/[id]/page.tsx (move getOwnNote to
+    lib/notes-cache.ts or similar small server helper so both pages use it).
+ 6. components/DeleteNoteButton.tsx (new, client; per SPEC §8.3)
+    - "Delete" button → dialogRef.current.showModal().
+    - Native <dialog aria-labelledby aria-describedby>: "Delete this note?" + "This can't be undone." ; "Cancel"
+      (<form method="dialog"> closes) and "Delete" submit in a <form action={deleteNoteAction.bind(null, id)}>
+      with pending state via useFormStatus.
+    - Styled with Tailwind incl. backdrop: variant, red destructive button, dark mode.
+ 7. app/notes/[id]/page.tsx — add action row in header: "Edit" <Link href=/notes/{id}/edit> + <DeleteNoteButton
+    noteId>. Page already only loads notes owned by the user, so buttons are owner-only by construction.
+ 8. Minor: NoteRenderer.tsx min-h-[1lh] → min-h-lh (Tailwind diagnostic).
+
+ Verification
+
+ - bun x tsc --noEmit, bun run lint, bun run build.
+ - Dev: view note → Edit → editor/title prefilled → change & save → view shows changes, dashboard reorders with
+   new "Updated" time.
+ - Delete → dialog opens (Esc/Cancel closes, nothing deleted) → confirm → lands on /dashboard, note gone; old URL
+   404s.
+ - Another user's /notes/{id}/edit → 404.
+```
+
+So before the change it looks like this:
+
+![Pic64](/demo/Screenshot%202026-12-08%20214739.png)
+
+After the change CC response:
+
+```bash
+● The note page now has "Edit" and "Delete" buttons. Type-check, lint and build all pass. I haven't tried it in
+  the browser yet, so saving an edit, the delete dialog and the redirect to /dashboard are untested.
+
+  - Edit: links to the new page /notes/[id]/edit. It loads the note's title and content into the existing editor
+    form. "Save changes" stores the edit, updates the "Updated" time and returns to the note; "Cancel" goes back
+    without saving. An empty title becomes "Untitled note", same as when creating.
+  - Delete: opens a native <dialog> asking "Delete this note?" with the note's title. Focus starts on "Cancel",
+    and Esc closes it too. Confirming removes the note from the database and sends you to /dashboard.
+  - Owner-only: the note and edit pages only load notes that belong to the logged-in user; anyone else gets a 404.
+    The save and delete actions on the server check ownership too.
+
+  To do this I reused the "New note" form for editing rather than building a second one; the new-note page looks
+  and works the same. I also moved the logged-in user's note lookup into lib/own-note.ts so the note page and the
+  edit page share it. The rest of the changes are in lib/notes.ts, lib/note-actions.ts, components/NoteEditor.tsx
+  and the new components/DeleteNoteButton.tsx.
+
+  I also changed one Tailwind class in NoteRenderer.tsx (min-h-[1lh] to min-h-lh) to clear the editor warning.
+```
+
+And the screen looks like this:
+
+![Pic65](/demo/Screenshot%202026-12-08%20215303.png)
+
+The key thing this section wanted to show me was about passing screenshots into the prompts like by pasting it directly into my prompt.
+
+The picture will be attached as a image. Then I can add a text to describe the problem after the screenshot's image path.
+
+I don't see the same issue as the tutorial, as my edit note page looks fine:
+
+![Pic66](/demo/Screenshot%202026-12-08%20215404.png)
+
+And I can edit it and save correctly:
+
+![Pic67](/demo/Screenshot%202026-12-08%20215515.png)
+
+but from the tutorial's example prompt, I can ask CC to look at the attached screenshot like this:
+
+```bash
+[Image #1] (↑ to select)
+
+When editing, the raw JSON content is loaded into the content field - that's wrong. That JSON content should be loaded into the editor via TipTap to be displayed as (and editable as) rich text. See the attached screenshot.
+```
+
+Also I tried to create a new note to test the 'delete' button:
+
+![Pic68](/demo/Screenshot%202026-12-08%20215630.png)
+
+![Pic69](/demo/Screenshot%202026-12-08%20215653.png)
+
+![Pic70](/demo/Screenshot%202026-12-08%20215718.png)
+
+Deleted successfully:
+
+![Pic71](/demo/Screenshot%202026-12-08%20215743.png)

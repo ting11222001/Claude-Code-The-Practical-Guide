@@ -1,18 +1,45 @@
 "use client";
 
+import type { JSONContent } from "@tiptap/react";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { createNoteAction, type NoteFormState } from "@/lib/note-actions";
 import { EMPTY_DOC_JSON } from "@/lib/note-defaults";
 import { NoteEditor } from "./NoteEditor";
 
+type NoteFormProps = {
+  action?: (
+    prevState: NoteFormState,
+    formData: FormData,
+  ) => Promise<NoteFormState>;
+  initialTitle?: string;
+  initialContentJson?: string;
+  submitLabel?: string;
+  pendingLabel?: string;
+  cancelHref?: string;
+};
+
 const initialState: NoteFormState = {};
 
-export function NoteForm() {
-  const [state, formAction, isPending] = useActionState(
-    createNoteAction,
-    initialState,
-  );
-  const [contentJson, setContentJson] = useState(EMPTY_DOC_JSON);
+function parseContent(json: string): JSONContent | undefined {
+  try {
+    return JSON.parse(json) as JSONContent;
+  } catch {
+    return undefined;
+  }
+}
+
+export function NoteForm({
+  action = createNoteAction,
+  initialTitle,
+  initialContentJson = EMPTY_DOC_JSON,
+  submitLabel = "Create note",
+  pendingLabel = "Saving…",
+  cancelHref,
+}: NoteFormProps) {
+  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [contentJson, setContentJson] = useState(initialContentJson);
+  const [initialContent] = useState(() => parseContent(initialContentJson));
   const hasError = Boolean(state.error);
 
   return (
@@ -28,7 +55,7 @@ export function NoteForm() {
           maxLength={200}
           placeholder="Untitled note"
           autoComplete="off"
-          defaultValue={state.title}
+          defaultValue={state.title ?? initialTitle}
           aria-invalid={hasError}
           aria-describedby={hasError ? "note-error" : undefined}
           className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-base text-neutral-900 shadow-xs outline-none transition focus-visible:border-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-900/20 aria-invalid:border-red-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus-visible:border-neutral-100 dark:focus-visible:ring-neutral-100/20"
@@ -41,6 +68,7 @@ export function NoteForm() {
         </span>
         <NoteEditor
           labelId="content-label"
+          initialContent={initialContent}
           onChange={(json) => setContentJson(JSON.stringify(json))}
         />
         <input type="hidden" name="contentJson" value={contentJson} />
@@ -54,13 +82,21 @@ export function NoteForm() {
         {state.error}
       </p>
 
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-3">
+        {cancelHref && (
+          <Link
+            href={cancelHref}
+            className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium transition hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-900 dark:focus-visible:outline-neutral-100"
+          >
+            Cancel
+          </Link>
+        )}
         <button
           type="submit"
           disabled={isPending}
           className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300 dark:focus-visible:outline-neutral-100"
         >
-          {isPending ? "Saving…" : "Create note"}
+          {isPending ? pendingLabel : submitLabel}
         </button>
       </div>
     </form>

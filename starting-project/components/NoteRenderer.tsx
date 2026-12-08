@@ -54,7 +54,7 @@ function renderNode(node: JSONContent, key: number): ReactNode {
       return renderText(node, key);
     case "paragraph":
       return (
-        <p key={key} className="min-h-[1lh]">
+        <p key={key} className="min-h-lh">
           {renderChildren(node)}
         </p>
       );

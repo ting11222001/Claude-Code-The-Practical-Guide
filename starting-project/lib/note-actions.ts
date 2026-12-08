@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "./auth";
-import { createNote } from "./notes";
+import { DEFAULT_NOTE_TITLE } from "./note-defaults";
+import { createNote, deleteNote, updateNote } from "./notes";
 
 export type NoteFormState = {
   error?: string;
@@ -51,4 +52,46 @@ export async function createNoteAction(
 
   revalidatePath("/dashboard");
   redirect(`/notes/${note.id}`);
+}
+
+const noteIdSchema = z.string().min(1).max(100);
+
+export async function updateNoteAction(
+  noteId: string,
+  _prevState: NoteFormState,
+  formData: FormData,
+): Promise<NoteFormState> {
+  const user = await requireUser();
+
+  const title = String(formData.get("title") ?? "");
+  const id = noteIdSchema.safeParse(noteId);
+  const result = noteInputSchema.safeParse({
+    title,
+    contentJson: formData.get("contentJson"),
+  });
+
+  if (!id.success) return { error: "Note not found.", title };
+  if (!result.success) {
+    return { error: result.error.issues[0]?.message, title };
+  }
+
+  const note = await updateNote(user.id, id.data, {
+    title: result.data.title || DEFAULT_NOTE_TITLE,
+    contentJson: result.data.contentJson,
+  });
+  if (!note) return { error: "Note not found.", title };
+
+  revalidatePath("/dashboard");
+  revalidatePath(`/notes/${note.id}`);
+  redirect(`/notes/${note.id}`);
+}
+
+export async function deleteNoteAction(noteId: string): Promise<void> {
+  const user = await requireUser();
+  const id = noteIdSchema.safeParse(noteId);
+
+  if (id.success) await deleteNote(user.id, id.data);
+
+  revalidatePath("/dashboard");
+  redirect("/dashboard");
 }

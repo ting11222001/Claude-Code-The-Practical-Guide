@@ -6,6 +6,8 @@ import { EditorToolbar } from "./EditorToolbar";
 
 type NoteEditorProps = {
   labelId: string;
+  /** Initial document; only read when the editor is created. */
+  initialContent?: JSONContent;
   onChange: (json: JSONContent) => void;
 };
 
@@ -17,9 +19,14 @@ const extensions = [
   }),
 ];
 
-export function NoteEditor({ labelId, onChange }: NoteEditorProps) {
+export function NoteEditor({
+  labelId,
+  initialContent,
+  onChange,
+}: NoteEditorProps) {
   const editor = useEditor({
     extensions,
+    content: initialContent,
     immediatelyRender: false,
     editorProps: {
       attributes: {

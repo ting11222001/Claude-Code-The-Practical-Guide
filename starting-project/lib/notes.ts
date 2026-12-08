@@ -1,4 +1,4 @@
-import { get, query } from "./db";
+import { get, query, run } from "./db";
 import { DEFAULT_NOTE_TITLE, EMPTY_DOC_JSON } from "./note-defaults";
 
 export type Note = {
@@ -84,4 +84,31 @@ export async function getNoteById(
     [noteId, userId],
   );
   return row ? toNote(row) : null;
+}
+
+export async function updateNote(
+  userId: string,
+  noteId: string,
+  data: { title: string; contentJson: string },
+): Promise<Note | null> {
+  const row = get<NoteRow>(
+    `UPDATE notes
+     SET title = ?, content_json = ?, updated_at = datetime('now')
+     WHERE id = ? AND user_id = ?
+     RETURNING *`,
+    [data.title, data.contentJson, noteId, userId],
+  );
+  return row ? toNote(row) : null;
+}
+
+/** Hard-deletes the note; returns false if it didn't exist or isn't owned by the user. */
+export async function deleteNote(
+  userId: string,
+  noteId: string,
+): Promise<boolean> {
+  const result = run(`DELETE FROM notes WHERE id = ? AND user_id = ?`, [
+    noteId,
+    userId,
+  ]);
+  return result.changes > 0;
 }
