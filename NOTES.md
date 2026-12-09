@@ -2977,3 +2977,30 @@ Also I tried to create a new note to test the 'delete' button:
 Deleted successfully:
 
 ![Pic71](/demo/Screenshot%202026-12-08%20215743.png)
+
+### Understanding & Using Hooks
+
+Hooks are actions that react to certain events emitted by CC. For example, whenever CC edits a file, I can enforce certain action to run in reaction to that change.
+
+#### Does hooks still matter?
+
+So hooks are still very much in use in Claude Code. They were not merged into skills like custom commands were. They do a different job.
+
+Why hooks still matter
+
+Skills and hooks solve different problems:
+
+- A skill is a set of instructions. Claude reads it and decides when to use it, or you call it with /name.
+- A hook runs automatically at a fixed point, every time. Claude does not choose whether it runs.
+
+The docs describe this as deterministic control over Claude Code's behavior, ensuring certain actions always happen rather than relying on the LLM to choose to run them. So if something must always happen (format after every edit, block `rm -rf`, run tests before stopping), use a hook. A skill can't promise that.
+
+Back to the course.
+
+For example, `page.tsx` in `starting-project\app\notes\[id]\page.tsx` shows that it's using double quotes:
+
+```tsx
+import Link from "next/link";
+```
+
+I can add a hook command to help me with that.
