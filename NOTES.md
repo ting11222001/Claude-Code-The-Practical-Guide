@@ -3004,3 +3004,65 @@ import Link from "next/link";
 ```
 
 I can add a hook command to help me with that.
+
+I can add a hook using `/hook` in a CC session with an interactive mode, or I can directly add it in the JSON file.
+
+#### What are hook events
+
+For example, `PreToolUse` allows me to execute code whenever CC is about to use a tool. A tool use is like doing web search, etc.
+
+Reference:
+- Configuration: Hooks are defined in JSON settings files. Read: https://code.claude.com/docs/en/hooks#configuration
+- PreToolUse input e.g. WebFetch (Fetches and processes web content). Read: https://code.claude.com/docs/en/hooks#pretooluse-input 
+
+Back to course below.
+
+In this example, formatting the code files, I should look into `PostToolUse`. Read: https://code.claude.com/docs/en/hooks#posttooluse. Writing or editing a file for CC is a tool call.
+
+In my `settings.local.json` in the `.claude` folder of this project, I can add the below chunk after `sandbox`:
+
+```json
+"hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && bun run format 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  }
+```
+
+#### Meaning of each line of the custom hook
+
+The structure, in short:
+
+- "PostToolUse": runs after Claude finishes using a tool.
+- "matcher": "Edit|Write": only after the Edit tool or the Write tool.
+- "type": "command": runs a shell command.
+
+`\"$CLAUDE_PROJECT_DIR\"`: a dynamic placeholder for CC to know it needs to find the path of the current project itself.
+
+- `cd "$CLAUDE_PROJECT_DIR"`: Go to the project root folder. This makes sure `bun run format` finds your `package.json`, even if Claude was working in a subfolder. The quotes keep it working if the path has spaces.
+- `&&`: Run the next part only if the `cd` worked.
+- `bun run format`: Runs the `format` script in your `package.json`, for example `prettier --write .`
+- `2>/dev/null`: Hides error messages. `2` is the error output stream, and `/dev/null` throws it away. Normal output is still shown.
+- `|| true`: If anything before it fails, run `true` instead. `true` always succeeds, so the whole command always exits with code 0.
+
+#### Before reload and then run this custom hook, I need to install the package for formatting the code
+
+[Work In Progress]
+
+#### Interactive mode to add a custom hook
+
+[Work In Progress]
+
+I can add the custom hook using `/hook` in a CC session with an interactive mode like the below:
+
+![Pic72]()
+
+![Pic73]()
