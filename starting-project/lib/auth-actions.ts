@@ -1,10 +1,10 @@
-"use server";
+'use server';
 
-import { isAPIError } from "better-auth/api";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { z } from "zod";
-import { auth } from "./auth";
+import { isAPIError } from 'better-auth/api';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { auth } from './auth';
 
 export type AuthFormState = {
   error?: string;
@@ -12,19 +12,17 @@ export type AuthFormState = {
 };
 
 const credentialsSchema = z.object({
-  email: z.email("Enter a valid email address."),
-  password: z.string().min(8, "Password must be at least 8 characters."),
+  email: z.email('Enter a valid email address.'),
+  password: z.string().min(8, 'Password must be at least 8 characters.'),
 });
 
 type Credentials = z.infer<typeof credentialsSchema>;
 
-function parseCredentials(
-  formData: FormData,
-): { data: Credentials } | { state: AuthFormState } {
-  const email = String(formData.get("email") ?? "").trim();
+function parseCredentials(formData: FormData): { data: Credentials } | { state: AuthFormState } {
+  const email = String(formData.get('email') ?? '').trim();
   const result = credentialsSchema.safeParse({
     email,
-    password: formData.get("password"),
+    password: formData.get('password'),
   });
 
   if (!result.success) {
@@ -38,18 +36,18 @@ export async function signInAction(
   formData: FormData,
 ): Promise<AuthFormState> {
   const parsed = parseCredentials(formData);
-  if ("state" in parsed) return parsed.state;
+  if ('state' in parsed) return parsed.state;
 
   try {
     await auth.api.signInEmail({ body: parsed.data });
   } catch (error) {
     if (isAPIError(error)) {
-      return { error: "Invalid email or password.", email: parsed.data.email };
+      return { error: 'Invalid email or password.', email: parsed.data.email };
     }
     throw error;
   }
 
-  redirect("/dashboard");
+  redirect('/dashboard');
 }
 
 export async function signUpAction(
@@ -57,7 +55,7 @@ export async function signUpAction(
   formData: FormData,
 ): Promise<AuthFormState> {
   const parsed = parseCredentials(formData);
-  if ("state" in parsed) return parsed.state;
+  if ('state' in parsed) return parsed.state;
 
   const { email, password } = parsed.data;
 
@@ -67,19 +65,19 @@ export async function signUpAction(
   } catch (error) {
     if (isAPIError(error)) {
       const message =
-        error.body?.code === "USER_ALREADY_EXISTS" ||
-        error.body?.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
-          ? "An account with this email already exists."
-          : (error.body?.message ?? "Could not create account.");
+        error.body?.code === 'USER_ALREADY_EXISTS' ||
+        error.body?.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL'
+          ? 'An account with this email already exists.'
+          : (error.body?.message ?? 'Could not create account.');
       return { error: message, email };
     }
     throw error;
   }
 
-  redirect("/dashboard");
+  redirect('/dashboard');
 }
 
 export async function signOutAction(): Promise<void> {
   await auth.api.signOut({ headers: await headers() });
-  redirect("/");
+  redirect('/');
 }

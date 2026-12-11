@@ -1,5 +1,5 @@
-import { get, query, run } from "./db";
-import { DEFAULT_NOTE_TITLE, EMPTY_DOC_JSON } from "./note-defaults";
+import { get, query, run } from './db';
+import { DEFAULT_NOTE_TITLE, EMPTY_DOC_JSON } from './note-defaults';
 
 export type Note = {
   id: string;
@@ -51,13 +51,13 @@ export async function createNote(
       data.contentJson ?? EMPTY_DOC_JSON,
     ],
   );
-  if (!row) throw new Error("Failed to create note.");
+  if (!row) throw new Error('Failed to create note.');
   return toNote(row);
 }
 
-export type NoteSummary = Pick<Note, "id" | "title" | "isPublic" | "updatedAt">;
+export type NoteSummary = Pick<Note, 'id' | 'title' | 'isPublic' | 'updatedAt'>;
 
-type NoteSummaryRow = Pick<NoteRow, "id" | "title" | "is_public" | "updated_at">;
+type NoteSummaryRow = Pick<NoteRow, 'id' | 'title' | 'is_public' | 'updated_at'>;
 
 export async function getNotesByUser(userId: string): Promise<NoteSummary[]> {
   const rows = query<NoteSummaryRow>(
@@ -75,14 +75,8 @@ export async function getNotesByUser(userId: string): Promise<NoteSummary[]> {
   }));
 }
 
-export async function getNoteById(
-  userId: string,
-  noteId: string,
-): Promise<Note | null> {
-  const row = get<NoteRow>(
-    `SELECT * FROM notes WHERE id = ? AND user_id = ?`,
-    [noteId, userId],
-  );
+export async function getNoteById(userId: string, noteId: string): Promise<Note | null> {
+  const row = get<NoteRow>(`SELECT * FROM notes WHERE id = ? AND user_id = ?`, [noteId, userId]);
   return row ? toNote(row) : null;
 }
 
@@ -102,13 +96,7 @@ export async function updateNote(
 }
 
 /** Hard-deletes the note; returns false if it didn't exist or isn't owned by the user. */
-export async function deleteNote(
-  userId: string,
-  noteId: string,
-): Promise<boolean> {
-  const result = run(`DELETE FROM notes WHERE id = ? AND user_id = ?`, [
-    noteId,
-    userId,
-  ]);
+export async function deleteNote(userId: string, noteId: string): Promise<boolean> {
+  const result = run(`DELETE FROM notes WHERE id = ? AND user_id = ?`, [noteId, userId]);
   return result.changes > 0;
 }

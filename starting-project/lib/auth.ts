@@ -1,9 +1,9 @@
-import { betterAuth } from "better-auth";
-import { nextCookies } from "better-auth/next-js";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { cache } from "react";
-import { db } from "./db";
+import { betterAuth } from 'better-auth';
+import { nextCookies } from 'better-auth/next-js';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { cache } from 'react';
+import { db } from './db';
 
 export const auth = betterAuth({
   database: db,
@@ -15,7 +15,7 @@ export const auth = betterAuth({
 });
 
 export type Session = typeof auth.$Infer.Session;
-export type User = Session["user"];
+export type User = Session['user'];
 
 /** Current session, or null. Deduped per request in Server Components. */
 export const getSession = cache(async (): Promise<Session | null> =>
@@ -30,6 +30,6 @@ export async function getCurrentUser(): Promise<User | null> {
 /** Guard for protected pages: returns the user or redirects to sign-in. */
 export async function requireUser(): Promise<User> {
   const user = await getCurrentUser();
-  if (!user) redirect("/authenticate");
+  if (!user) redirect('/authenticate');
   return user;
 }

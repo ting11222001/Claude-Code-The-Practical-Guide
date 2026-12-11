@@ -3003,9 +3003,82 @@ For example, `page.tsx` in `starting-project\app\notes\[id]\page.tsx` shows that
 import Link from "next/link";
 ```
 
-I can add a hook command to help me with that.
+#### Install `OxFormat` formatter using `bun` command
 
-I can add a hook using `/hook` in a CC session with an interactive mode, or I can directly add it in the JSON file.
+In bun, I can add this `OxFormat` library which is a JavaScript formatter.
+
+```bash
+$bun add -D oxfmt
+```
+
+![Pic72](/demo/Screenshot%202026-12-11%20212927.png)
+
+Then add scripts to my `package.json` like this:
+
+```json
+{
+  "name": "claude-code",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "bun run --bun next dev",
+    "build": "bun run --bun next build",
+    "start": "bun run --bun next start",
+    "lint": "eslint",
+    "format": "oxfmt" // added!
+  },
+  ...
+}
+```
+
+Then, add a configuration file for `oxfmt`:
+
+```bash
+$bunx oxfmt --init
+```
+
+Note that `bunx` is Bun's version of `npx`. It runs a package's command once.
+
+And also note that `oxfmt --init` creates a `.oxfmtrc.json` config file containing the default settings.
+
+`.oxfmtrc.json` will look like this:
+
+```json
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": []
+}
+```
+
+So I added these two lines like the tutorial to be my formatting schema:
+
+```json
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [],
+  "singleQuote": true,  // added!
+  "jsxSingleQuote": true // added!
+}
+```
+
+Now with that `oxfmt` package installed, I can run the format command like the below - which is calling the line of `format` in the `package.json`:
+
+```bash
+$bun run format
+```
+
+If now I run that command, all my code files up till now will have the new formatting applied.
+
+For example, this `page.tsx` in `starting-project\app\notes\[id]\page.tsx` now has single quotes around its imported libraries:
+
+![Pic73](/demo/Screenshot%202026-12-11%20214123.png)
+
+
+BUT!!! that means I will need to manually run this formatting command after every change that's implemented by CC, which is too tiring!
+
+So, I can add a hook command to help me with that.
+
+To create a new hook, I can either add a hook using `/hook` in a CC session with an interactive mode, or I can directly add it in the JSON file.
 
 #### What are hook events
 
@@ -3037,6 +3110,8 @@ In my `settings.local.json` in the `.claude` folder of this project, I can add t
   }
 ```
 
+Once that's updated, I need to restart Claude Code.
+
 #### Meaning of each line of the custom hook
 
 The structure, in short:
@@ -3049,13 +3124,9 @@ The structure, in short:
 
 - `cd "$CLAUDE_PROJECT_DIR"`: Go to the project root folder. This makes sure `bun run format` finds your `package.json`, even if Claude was working in a subfolder. The quotes keep it working if the path has spaces.
 - `&&`: Run the next part only if the `cd` worked.
-- `bun run format`: Runs the `format` script in your `package.json`, for example `prettier --write .`
+- `bun run format`: Runs the `format` script in my `package.json` e.g. `"format": "oxfmt"`.
 - `2>/dev/null`: Hides error messages. `2` is the error output stream, and `/dev/null` throws it away. Normal output is still shown.
 - `|| true`: If anything before it fails, run `true` instead. `true` always succeeds, so the whole command always exits with code 0.
-
-#### Before reload and then run this custom hook, I need to install the package for formatting the code
-
-[Work In Progress]
 
 #### Interactive mode to add a custom hook
 
@@ -3063,6 +3134,6 @@ The structure, in short:
 
 I can add the custom hook using `/hook` in a CC session with an interactive mode like the below:
 
-![Pic72]()
+![Pic74]()
 
-![Pic73]()
+![Pic75]()

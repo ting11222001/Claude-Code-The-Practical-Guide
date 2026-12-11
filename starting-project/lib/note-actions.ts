@@ -1,11 +1,11 @@
-"use server";
+'use server';
 
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { z } from "zod";
-import { requireUser } from "./auth";
-import { DEFAULT_NOTE_TITLE } from "./note-defaults";
-import { createNote, deleteNote, updateNote } from "./notes";
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { requireUser } from './auth';
+import { DEFAULT_NOTE_TITLE } from './note-defaults';
+import { createNote, deleteNote, updateNote } from './notes';
 
 export type NoteFormState = {
   error?: string;
@@ -14,19 +14,19 @@ export type NoteFormState = {
 
 const MAX_CONTENT_BYTES = 500_000;
 
-const tiptapDocSchema = z.looseObject({ type: z.literal("doc") });
+const tiptapDocSchema = z.looseObject({ type: z.literal('doc') });
 
 const noteInputSchema = z.object({
-  title: z.string().trim().max(200, "Title must be 200 characters or fewer."),
+  title: z.string().trim().max(200, 'Title must be 200 characters or fewer.'),
   contentJson: z
     .string()
-    .max(MAX_CONTENT_BYTES, "Note content is too large.")
+    .max(MAX_CONTENT_BYTES, 'Note content is too large.')
     .transform((value, ctx) => {
       try {
         const doc = tiptapDocSchema.parse(JSON.parse(value));
         return JSON.stringify(doc);
       } catch {
-        ctx.addIssue({ code: "custom", message: "Note content is invalid." });
+        ctx.addIssue({ code: 'custom', message: 'Note content is invalid.' });
         return z.NEVER;
       }
     }),
@@ -38,10 +38,10 @@ export async function createNoteAction(
 ): Promise<NoteFormState> {
   const user = await requireUser();
 
-  const title = String(formData.get("title") ?? "");
+  const title = String(formData.get('title') ?? '');
   const result = noteInputSchema.safeParse({
     title,
-    contentJson: formData.get("contentJson"),
+    contentJson: formData.get('contentJson'),
   });
 
   if (!result.success) {
@@ -50,7 +50,7 @@ export async function createNoteAction(
 
   const note = await createNote(user.id, result.data);
 
-  revalidatePath("/dashboard");
+  revalidatePath('/dashboard');
   redirect(`/notes/${note.id}`);
 }
 
@@ -63,14 +63,14 @@ export async function updateNoteAction(
 ): Promise<NoteFormState> {
   const user = await requireUser();
 
-  const title = String(formData.get("title") ?? "");
+  const title = String(formData.get('title') ?? '');
   const id = noteIdSchema.safeParse(noteId);
   const result = noteInputSchema.safeParse({
     title,
-    contentJson: formData.get("contentJson"),
+    contentJson: formData.get('contentJson'),
   });
 
-  if (!id.success) return { error: "Note not found.", title };
+  if (!id.success) return { error: 'Note not found.', title };
   if (!result.success) {
     return { error: result.error.issues[0]?.message, title };
   }
@@ -79,9 +79,9 @@ export async function updateNoteAction(
     title: result.data.title || DEFAULT_NOTE_TITLE,
     contentJson: result.data.contentJson,
   });
-  if (!note) return { error: "Note not found.", title };
+  if (!note) return { error: 'Note not found.', title };
 
-  revalidatePath("/dashboard");
+  revalidatePath('/dashboard');
   revalidatePath(`/notes/${note.id}`);
   redirect(`/notes/${note.id}`);
 }
@@ -92,6 +92,6 @@ export async function deleteNoteAction(noteId: string): Promise<void> {
 
   if (id.success) await deleteNote(user.id, id.data);
 
-  revalidatePath("/dashboard");
-  redirect("/dashboard");
+  revalidatePath('/dashboard');
+  redirect('/dashboard');
 }

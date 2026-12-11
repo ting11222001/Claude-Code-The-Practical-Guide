@@ -1,9 +1,9 @@
-import { Database, type SQLQueryBindings } from "bun:sqlite";
-import { mkdirSync } from "node:fs";
-import path from "node:path";
+import { Database, type SQLQueryBindings } from 'bun:sqlite';
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DB_PATH = path.join(DATA_DIR, "app.db");
+const DATA_DIR = path.join(process.cwd(), 'data');
+const DB_PATH = path.join(DATA_DIR, 'app.db');
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS "user" (
@@ -71,9 +71,9 @@ CREATE INDEX IF NOT EXISTS idx_notes_is_public ON notes(is_public);
 function createDb(): Database {
   mkdirSync(DATA_DIR, { recursive: true });
   const database = new Database(DB_PATH, { create: true });
-  database.exec("PRAGMA journal_mode = WAL;");
-  database.exec("PRAGMA foreign_keys = ON;");
-  database.exec("PRAGMA busy_timeout = 5000;");
+  database.exec('PRAGMA journal_mode = WAL;');
+  database.exec('PRAGMA foreign_keys = ON;');
+  database.exec('PRAGMA busy_timeout = 5000;');
   database.exec(SCHEMA);
   return database;
 }
