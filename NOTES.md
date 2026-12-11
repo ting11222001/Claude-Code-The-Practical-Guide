@@ -3120,20 +3120,25 @@ The structure, in short:
 - "matcher": "Edit|Write": only after the Edit tool or the Write tool.
 - "type": "command": runs a shell command.
 
-`\"$CLAUDE_PROJECT_DIR\"`: a dynamic placeholder for CC to know it needs to find the path of the current project itself.
+Details:
 
+- `\"$CLAUDE_PROJECT_DIR\"`: is a variable for CC to dynamically know it needs to find the path of the current project itself.
 - `cd "$CLAUDE_PROJECT_DIR"`: Go to the project root folder. This makes sure `bun run format` finds your `package.json`, even if Claude was working in a subfolder. The quotes keep it working if the path has spaces.
 - `&&`: Run the next part only if the `cd` worked.
 - `bun run format`: Runs the `format` script in my `package.json` e.g. `"format": "oxfmt"`.
 - `2>/dev/null`: Hides error messages. `2` is the error output stream, and `/dev/null` throws it away. Normal output is still shown.
-- `|| true`: If anything before it fails, run `true` instead. `true` always succeeds, so the whole command always exits with code 0.
+- `|| true`: If anything before it fails, run `true` instead. `true` always succeeds, so the whole command always exits with code 0 as we don't want to fail CC just because of some formatting issues.
 
-#### Interactive mode to add a custom hook
+#### I can see my custom hooks in the Claude Code session
 
-[Work In Progress]
+After I've added that custom hook commands in my `settings.local.json`, I restart the CC and then in the new sesion I type `/hooks`.
 
-I can add the custom hook using `/hook` in a CC session with an interactive mode like the below:
+I should now see the below menu and views.
 
-![Pic74]()
+My views are different from the tutorial as now CC doesn't have a interactive mode to add or edit hooks anymore, I will need to edit the `settings.local.json` or ask CC to do it for me.
 
-![Pic75]()
+![Pic74](/demo/Screenshot%202026-12-11%20215022.png)
+
+![Pic75](/demo/Screenshot%202026-12-11%20215039.png)
+
+![Pic76](/demo/Screenshot%202026-12-11%20215048.png)
