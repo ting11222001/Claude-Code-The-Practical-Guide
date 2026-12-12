@@ -6,11 +6,14 @@ import { useActionState, useState } from 'react';
 import { createNoteAction, type NoteFormState } from '@/lib/note-actions';
 import { EMPTY_DOC_JSON } from '@/lib/note-defaults';
 import { NoteEditor } from './NoteEditor';
+import { ShareToggle } from './ShareToggle';
 
 type NoteFormProps = {
   action?: (prevState: NoteFormState, formData: FormData) => Promise<NoteFormState>;
   initialTitle?: string;
   initialContentJson?: string;
+  initialIsPublic?: boolean;
+  publicUrl?: string | null;
   submitLabel?: string;
   pendingLabel?: string;
   cancelHref?: string;
@@ -30,6 +33,8 @@ export function NoteForm({
   action = createNoteAction,
   initialTitle,
   initialContentJson = EMPTY_DOC_JSON,
+  initialIsPublic = false,
+  publicUrl,
   submitLabel = 'Create note',
   pendingLabel = 'Saving…',
   cancelHref,
@@ -70,6 +75,8 @@ export function NoteForm({
         />
         <input type='hidden' name='contentJson' value={contentJson} />
       </div>
+
+      <ShareToggle defaultChecked={initialIsPublic} publicUrl={publicUrl} />
 
       <p id='note-error' role='alert' className='min-h-5 text-sm text-red-600 dark:text-red-400'>
         {state.error}

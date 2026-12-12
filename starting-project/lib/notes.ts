@@ -36,19 +36,27 @@ function toNote(row: NoteRow): Note {
   };
 }
 
+/** 16 random bytes → 22-char base64url slug (unguessable). */
+function generatePublicSlug(): string {
+  return Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64url');
+}
+
 export async function createNote(
   userId: string,
-  data: { title?: string; contentJson?: string } = {},
+  data: { title?: string; contentJson?: string; isPublic?: boolean } = {},
 ): Promise<Note> {
+  const isPublic = data.isPublic ?? false;
   const row = get<NoteRow>(
-    `INSERT INTO notes (id, user_id, title, content_json)
-     VALUES (?, ?, ?, ?)
+    `INSERT INTO notes (id, user_id, title, content_json, is_public, public_slug)
+     VALUES (?, ?, ?, ?, ?, ?)
      RETURNING *`,
     [
       crypto.randomUUID(),
       userId,
       data.title || DEFAULT_NOTE_TITLE,
       data.contentJson ?? EMPTY_DOC_JSON,
+      isPublic ? 1 : 0,
+      isPublic ? generatePublicSlug() : null,
     ],
   );
   if (!row) throw new Error('Failed to create note.');
@@ -83,16 +91,43 @@ export async function getNoteById(userId: string, noteId: string): Promise<Note 
 export async function updateNote(
   userId: string,
   noteId: string,
-  data: { title: string; contentJson: string },
+  data: { title: string; contentJson: string; isPublic: boolean },
 ): Promise<Note | null> {
+  // Keep the existing slug while sharing stays on; drop it when turned off so the old link dies.
   const row = get<NoteRow>(
     `UPDATE notes
-     SET title = ?, content_json = ?, updated_at = datetime('now')
+     SET title = ?, content_json = ?,
+         is_public = ?,
+         public_slug = CASE WHEN ? = 1 THEN COALESCE(public_slug, ?) ELSE NULL END,
+         updated_at = datetime('now')
      WHERE id = ? AND user_id = ?
      RETURNING *`,
-    [data.title, data.contentJson, noteId, userId],
+    [
+      data.title,
+      data.contentJson,
+      data.isPublic ? 1 : 0,
+      data.isPublic ? 1 : 0,
+      generatePublicSlug(),
+      noteId,
+      userId,
+    ],
   );
   return row ? toNote(row) : null;
+}
+
+export type PublicNote = Pick<Note, 'title' | 'contentJson' | 'updatedAt'>;
+
+/** Publicly shared note by slug; exposes no owner data. */
+export async function getNoteByPublicSlug(slug: string): Promise<PublicNote | null> {
+  const row = get<Pick<NoteRow, 'title' | 'content_json' | 'updated_at'>>(
+    `SELECT title, content_json, updated_at
+     FROM notes
+     WHERE public_slug = ? AND is_public = 1`,
+    [slug],
+  );
+  return row
+    ? { title: row.title, contentJson: row.content_json, updatedAt: row.updated_at }
+    : null;
 }
 
 /** Hard-deletes the note; returns false if it didn't exist or isn't owned by the user. */

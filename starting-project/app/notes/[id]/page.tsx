@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CopyLink } from '@/components/CopyLink';
 import { DeleteNoteButton } from '@/components/DeleteNoteButton';
 import { NoteRenderer } from '@/components/NoteRenderer';
 import { formatNoteDate } from '@/lib/format-date';
 import { getOwnNote } from '@/lib/own-note';
+import { getPublicNoteUrl } from '@/lib/public-url';
 
 type NotePageProps = {
   params: Promise<{ id: string }>;
@@ -20,6 +22,8 @@ export default async function NotePage({ params }: NotePageProps) {
   if (!note) notFound();
 
   const updated = formatNoteDate(note.updatedAt);
+  const publicUrl =
+    note.isPublic && note.publicSlug ? await getPublicNoteUrl(note.publicSlug) : null;
 
   return (
     <main className='mx-auto max-w-3xl p-6'>
@@ -53,6 +57,12 @@ export default async function NotePage({ params }: NotePageProps) {
         <p className='mt-1 text-sm text-neutral-500 dark:text-neutral-400'>
           Updated <time dateTime={updated.iso}>{updated.label}</time>
         </p>
+
+        {publicUrl && (
+          <div className='mt-4'>
+            <CopyLink url={publicUrl} label='Anyone with this link can view the note' />
+          </div>
+        )}
 
         <div className='mt-6 rounded-lg border border-neutral-200 bg-white p-6 shadow-xs dark:border-neutral-800 dark:bg-neutral-900'>
           <NoteRenderer contentJson={note.contentJson} />

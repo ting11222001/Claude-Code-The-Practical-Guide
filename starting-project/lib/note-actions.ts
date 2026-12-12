@@ -10,6 +10,7 @@ import { createNote, deleteNote, updateNote } from './notes';
 export type NoteFormState = {
   error?: string;
   title?: string;
+  isPublic?: boolean;
 };
 
 const MAX_CONTENT_BYTES = 500_000;
@@ -30,7 +31,12 @@ const noteInputSchema = z.object({
         return z.NEVER;
       }
     }),
+  isPublic: z.boolean(),
 });
+
+function readIsPublic(formData: FormData): boolean {
+  return formData.get('isPublic') === 'on';
+}
 
 export async function createNoteAction(
   _prevState: NoteFormState,
@@ -39,13 +45,15 @@ export async function createNoteAction(
   const user = await requireUser();
 
   const title = String(formData.get('title') ?? '');
+  const isPublic = readIsPublic(formData);
   const result = noteInputSchema.safeParse({
     title,
     contentJson: formData.get('contentJson'),
+    isPublic,
   });
 
   if (!result.success) {
-    return { error: result.error.issues[0]?.message, title };
+    return { error: result.error.issues[0]?.message, title, isPublic };
   }
 
   const note = await createNote(user.id, result.data);
@@ -64,22 +72,24 @@ export async function updateNoteAction(
   const user = await requireUser();
 
   const title = String(formData.get('title') ?? '');
+  const isPublic = readIsPublic(formData);
   const id = noteIdSchema.safeParse(noteId);
   const result = noteInputSchema.safeParse({
     title,
     contentJson: formData.get('contentJson'),
+    isPublic,
   });
 
-  if (!id.success) return { error: 'Note not found.', title };
+  if (!id.success) return { error: 'Note not found.', title, isPublic };
   if (!result.success) {
-    return { error: result.error.issues[0]?.message, title };
+    return { error: result.error.issues[0]?.message, title, isPublic };
   }
 
   const note = await updateNote(user.id, id.data, {
+    ...result.data,
     title: result.data.title || DEFAULT_NOTE_TITLE,
-    contentJson: result.data.contentJson,
   });
-  if (!note) return { error: 'Note not found.', title };
+  if (!note) return { error: 'Note not found.', title, isPublic };
 
   revalidatePath('/dashboard');
   revalidatePath(`/notes/${note.id}`);

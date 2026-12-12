@@ -2986,11 +2986,11 @@ Hooks are actions that react to certain events emitted by CC. For example, whene
 
 So hooks are still very much in use in Claude Code. They were not merged into skills like custom commands were. They do a different job.
 
-Why hooks still matter
+**Why hooks still matter**
 
 Skills and hooks solve different problems:
 
-- A skill is a set of instructions. Claude reads it and decides when to use it, or you call it with /name.
+- A skill is a set of instructions. Claude reads it and decides when to use it, or I call it with `/name`.
 - A hook runs automatically at a fixed point, every time. Claude does not choose whether it runs.
 
 The docs describe this as deterministic control over Claude Code's behavior, ensuring certain actions always happen rather than relying on the LLM to choose to run them. So if something must always happen (format after every edit, block `rm -rf`, run tests before stopping), use a hook. A skill can't promise that.
@@ -3123,7 +3123,7 @@ The structure, in short:
 Details:
 
 - `\"$CLAUDE_PROJECT_DIR\"`: is a variable for CC to dynamically know it needs to find the path of the current project itself.
-- `cd "$CLAUDE_PROJECT_DIR"`: Go to the project root folder. This makes sure `bun run format` finds your `package.json`, even if Claude was working in a subfolder. The quotes keep it working if the path has spaces.
+- `cd "$CLAUDE_PROJECT_DIR"`: Go to the project root folder. This makes sure `bun run format` finds my `package.json`, even if Claude was working in a subfolder. The quotes keep it working if the path has spaces.
 - `&&`: Run the next part only if the `cd` worked.
 - `bun run format`: Runs the `format` script in my `package.json` e.g. `"format": "oxfmt"`.
 - `2>/dev/null`: Hides error messages. `2` is the error output stream, and `/dev/null` throws it away. Normal output is still shown.
@@ -3142,3 +3142,265 @@ My views are different from the tutorial as now CC doesn't have a interactive mo
 ![Pic75](/demo/Screenshot%202026-12-11%20215039.png)
 
 ![Pic76](/demo/Screenshot%202026-12-11%20215048.png)
+
+#### Add a new feature and observe if my custom hook for the formatting works this time
+
+Prompt this in the plan mode and try to manual edit/approve (I learned this from work that it saves a bit of token and helps me review the code changes easier):
+
+```bash
+In our web-app, add the "public sharing" feature.
+
+When adding or editing a note the user (owner) should be able to turn on public sharing. This must generate a unique link that leads to the note.
+
+When other users (including guest users who did not sign in) follow that link they can see the note but of course they can't edit or delete it. If sharing is turned off, the link should not lead anywhere anymore.
+```
+
+Here's the plan from CC:
+
+```bash
+ Ready to code?
+ Here is Claude's plan:
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Public note sharing
+
+ Context
+
+ Owners need to toggle public sharing when creating/editing a note. Enabling generates an unguessable slug →
+ /p/{slug} viewable read-only by anyone (incl. guests). Disabling clears the slug so the old link 404s (SPEC
+ §3.3, §6 security: 16+ char slug). DB columns is_public / public_slug already exist in lib/db.ts;
+ app/p/[slug]/page.tsx is a stub.
+
+ Changes
+
+ 1. lib/notes.ts
+    - generatePublicSlug(): crypto.getRandomValues 16 bytes → base64url (~22 chars). No new dep (no nanoid
+      installed).
+    - createNote accepts isPublic; inserts is_public + slug when true.
+    - updateNote accepts isPublic: SQL public_slug = CASE WHEN ? THEN COALESCE(public_slug, ?) ELSE NULL END →
+      keeps existing slug while sharing stays on, nulls it on disable (re-enable = new link).
+    - getNoteByPublicSlug(slug) per SPEC: WHERE public_slug = ? AND is_public = 1, returns only { title,
+      contentJson, updatedAt } (no user/owner data).
+ 2. lib/note-actions.ts
+    - Add isPublic: z.boolean() to noteInputSchema, parsed from checkbox (formData.get('isPublic') === 'on').
+    - Pass through in create/update; also revalidatePath('/p/[slug]', 'page') style invalidation for old slug on
+      update (or simply rely on dynamic rendering — page reads DB per request).
+    - Keep isPublic in NoteFormState so it survives validation errors.
+ 3. components/ShareToggle.tsx (new, client, per SPEC)
+    - Accessible checkbox name='isPublic' ("Share publicly — anyone with the link can view").
+    - When note already has a slug and box is checked: show read-only URL input + Copy button
+      (navigator.clipboard). Unchecking shows hint "Link will stop working after saving."
+    - For new notes: hint "Link is generated after saving."
+ 4. components/NoteForm.tsx — new props initialIsPublic, publicSlug; render <ShareToggle> above the error/actions
+    row.
+ 5. app/notes/[id]/edit/page.tsx — pass initialIsPublic={note.isPublic} and publicSlug={note.publicSlug}.
+ 6. app/notes/[id]/page.tsx — when public, show the share URL (link to /p/{slug}) + copy next to the existing
+    "Public" badge, so owner can grab it after saving.
+ 7. app/p/[slug]/page.tsx — server component: validate slug with zod (length/charset), getNoteByPublicSlug,
+    notFound() if null; render title, updated date, NoteRenderer. No edit/delete controls, no auth required.
+    generateMetadata with title; robots: { index: false }.
+
+ Public URL is built from request host via headers() (or relative path /p/{slug} + window.location.origin in
+ client copy button) — no new env var.
+
+ Reuse
+
+ NoteRenderer, formatNoteDate (lib/format-date.ts), get/run helpers (lib/db.ts), existing Tailwind button/input
+ classes from NoteForm.
+
+  Verification
+
+    - bun x tsc --noEmit, bun run lint, bun run format.
+    - bun run dev: create note with sharing on → note page shows link; open link in private window (signed out) →
+      renders read-only, no edit/delete. Edit, turn off → old link 404. Turn on again → new slug, old still 404.
+      Editing content while shared keeps same slug.
+    - Random invalid slug → 404.
+```
+
+Currently a new note's detail page looks like this:
+
+![Pic77](/demo/Screenshot%202026-12-12%20123744.png)
+
+After the code changes, here's the response:
+
+```bash
+● Public sharing is in place. Type-check, lint and format all pass. I haven't run the app: you declined the
+  dev-server smoke test, so nothing has been tested in a browser yet.
+
+  How it works
+  - Toggle: a "Share publicly (read-only)" checkbox now appears in the new-note and edit-note forms.
+  - Link: turning it on and saving creates a random 22-character link at /p/{slug}. It's long enough that people
+    can't guess it.
+  - Editing a shared note keeps the same link.
+  - Turning sharing off deletes the link, so the old URL shows "not found". Turning it back on later creates a new
+    link.
+  - Public page: anyone can open it, including people who aren't signed in. It shows only the title, last-updated
+    date and content. There are no edit or delete buttons and no information about the owner, and search engines
+```
+
+The screens will look like the below.
+
+The sharing toggle is in the edit page:
+
+![Pic78](/demo/Screenshot%202026-12-12%20133015.png)
+
+When the sharing toggle is on, it should give me a sharing link, `http://localhost:3000/p/gfz8Ax3r8YC9mPFgqBU_DQ`: 
+
+![Pic79](/demo/Screenshot%202026-12-12%20133154.png)
+
+![Pic80](/demo/Screenshot%202026-12-12%20133305.png)
+
+Then, I should be able to paste this sharing url into an anonymous browser tab and then see the note:
+
+![Pic81](/demo/Screenshot%202026-12-12%20133359.png)
+
+![Pic82](/demo/Screenshot%202026-12-12%20133447.png)
+
+Then, I can log in to my notes portal with `test@gmail.com` and `12345678` and edit this note with toggle is off i.e. turn off the public sharing:
+
+![Pic83](/demo/Screenshot%202026-12-12%20133636.png)
+
+![Pic84](/demo/Screenshot%202026-12-12%20133731.png)
+
+![Pic85](/demo/Screenshot%202026-12-12%20133800.png)
+
+Once saved with the toggle off:
+
+![Pic86](/demo/Screenshot%202026-12-12%20133848.png)
+
+The sharing url I was using in the anonymous tab, `http://localhost:3000/p/gfz8Ax3r8YC9mPFgqBU_DQ`, should now give me 404 instead.
+
+So I open another anonymous tab:
+
+![Pic87](/demo/Screenshot%202026-12-12%20134200.png)
+
+##### Side note - Why getPublicNoteUrl is async (Next.js headers())
+
+**One-liner:** The function is async because it waits for Next.js `headers()`, which returns a Promise since Next.js 15.
+
+**Source/context:**
+User's code or question snippet:
+```typescript
+/** Absolute URL of a public note, built from the current request's host. */
+export async function getPublicNoteUrl(slug: string): Promise<string> {
+  const h = await headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost:3000';
+  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https');
+  return `${proto}://${host}/p/${encodeURIComponent(slug)}`;
+}
+```
+
+**Key points:**
+- `headers()` was synchronous in Next.js 14 and earlier, and became async in Next.js 15.
+- Using `await` inside a function means the function must be `async` and returns a Promise (here `Promise<string>`).
+- Only the `await headers()` line waits. The host and protocol logic after it is instant.
+- Callers must also `await` it, so it is usually called from an async Server Component.
+- `x-forwarded-*` headers show the visitor's original domain and protocol behind a proxy, but can be faked, so don't use them for security.
+
+##### Side note - Calling an async function: when I need `await`
+
+**One-liner:** Yes, I must `await` `getPublicNoteUrl()` every time, because async functions always return a Promise and not the value itself.
+
+**Source/context:**
+User's code or question snippet:
+```ts
+const publicUrl =
+  note.isPublic && note.publicSlug ? await getPublicNoteUrl(note.publicSlug) : null;
+```
+
+**Key points:**
+- Without `await`, I get `Promise<string>` instead of the URL string, and TypeScript will flag it when passed to a `string` prop.
+- Using `await` inside a ternary is fine. The call only runs when the condition is true, so `publicUrl` is `string | null`.
+- The function that contains `await` must itself be `async`, for example a Server Component, Server Action or Route Handler.
+- `getPublicNoteUrl()` uses `headers()`, so it only works on the server. Pass the result to client components as a prop.
+- For many notes, use `Promise.all` or build the base URL once instead of awaiting in a loop.
+
+**Claude's example snippet:**
+
+```ts
+const a = getPublicNoteUrl('abc');        // Promise<string>
+const b = await getPublicNoteUrl('abc');  // string
+```
+
+##### Side note - SQL update with a share link slug (CASE + COALESCE)
+
+**One-liner:** This code saves a note and keeps its share link while sharing stays on, but deletes the link when sharing is turned off so the old link stops working.
+
+**Source/context:**
+I was looking at `/lib/notes.ts`:
+
+```ts
+export async function updateNote(
+  userId: string,
+  noteId: string,
+  data: { title: string; contentJson: string; isPublic: boolean },
+): Promise<Note | null> {
+  // Keep the existing slug while sharing stays on; drop it when turned off so the old link dies.
+  const row = get<NoteRow>(
+    `UPDATE notes
+     SET title = ?, content_json = ?,
+         is_public = ?,
+         public_slug = CASE WHEN ? = 1 THEN COALESCE(public_slug, ?) ELSE NULL END,
+         updated_at = datetime('now')
+     WHERE id = ? AND user_id = ?
+     RETURNING *`,
+    [
+      data.title,
+      data.contentJson,
+      data.isPublic ? 1 : 0,
+      data.isPublic ? 1 : 0,
+      generatePublicSlug(),
+      noteId,
+      userId,
+    ],
+  );
+  return row ? toNote(row) : null;
+}
+```
+
+Especially this part:
+
+```ts
+public_slug = CASE WHEN ? = 1 THEN COALESCE(public_slug, ?) ELSE NULL END,
+```
+
+**Key points:**
+- `WHERE id = ? AND user_id = ?` makes sure only the owner can update the note, and `RETURNING *` gives back the updated row in one trip.
+- `COALESCE(public_slug, ?)` keeps the existing slug if there is one, otherwise it uses the new random slug.
+- `CASE ... ELSE NULL` deletes the slug when sharing is off, so turning sharing on again gives a brand new link.
+- `generatePublicSlug()` is called every time `updateNote` runs, whether the slug is needed or not. The decision is "should I use the value that was already made?".
+
+**Claude's example snippet:**
+```ts
+const params = [
+  data.title,
+  data.contentJson,
+  data.isPublic ? 1 : 0,
+  data.isPublic ? 1 : 0,
+  generatePublicSlug(),    // runs NOW, returns 'w3n5r6'
+  noteId,
+  userId,
+];
+get(sql, params);
+// The database sees: COALESCE(public_slug, 'w3n5r6')
+
+export function generatePublicSlug(): string {
+  const slug = /* existing code */;
+  return slug;
+}
+```
+
+Back to course content below.
+
+So a new file like `starting-project\components\ShareToggle.tsx` shows that now the imported libraries are in single quotes indeed:
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+import { CopyLink } from './CopyLink';
+```
+
+and the last tool call by CC is `oxfmt`:
+
+![Pic88](/demo/Screenshot%202026-12-12%20134651.png)
