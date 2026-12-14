@@ -3404,3 +3404,35 @@ import { CopyLink } from './CopyLink';
 and the last tool call by CC is `oxfmt`:
 
 ![Pic88](/demo/Screenshot%202026-12-12%20134651.png)
+
+### Installing & Using Plugins
+
+Use `/plugin` to open the official marketplace:
+
+![Pic89](/demo/Screenshot%202026-12-14%20220625.png)
+
+The context7 MCP was counted as an installed plugin:
+
+![Pic90](/demo/Screenshot%202026-12-14%20220708.png)
+
+There is a marketplace tab (it's free!) where it could be the official marketplace from Claude Code or my own space or a company internal one:
+
+![Pic91](/demo/Screenshot%202026-12-14%20221716.png)
+
+Simple rule:
+
+- Personal workflows on your own machine: skills (what you already do)
+- Something you want to share with a team, reuse across many repos, or that mixes skills with hooks or MCP: plugin
+- A ready-made setup someone else maintains: install a plugin
+
+As for this `typescript-lsp` one it gives Claude Code extra capabilities to detect more TypeScript errors.
+
+![Pic92](/demo/Screenshot%202026-12-14%20221903.png)
+
+Then hit `enter` to see more installation options:
+
+![Pic93](/demo/Screenshot%202026-12-14%20222119.png)
+
+I selected `Install for you, in this repo only (local scope)`.
+
+Also, install or turn on the playwright plugin.
