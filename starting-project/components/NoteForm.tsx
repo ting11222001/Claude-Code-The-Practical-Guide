@@ -23,7 +23,9 @@ const initialState: NoteFormState = {};
 
 function parseContent(json: string): JSONContent | undefined {
   try {
-    return JSON.parse(json) as JSONContent;
+    const doc = JSON.parse(json) as JSONContent;
+    // Older notes may hold `content: []`; let TipTap build its default empty doc instead.
+    return doc.content?.length ? doc : undefined;
   } catch {
     return undefined;
   }

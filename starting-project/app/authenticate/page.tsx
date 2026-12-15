@@ -4,13 +4,17 @@ import { redirect } from 'next/navigation';
 import { AuthForm, type AuthMode } from '@/components/AuthForm';
 import { getSession } from '@/lib/auth';
 
-export const metadata: Metadata = {
-  title: 'Sign in',
-};
-
 type AuthenticatePageProps = {
   searchParams: Promise<{ mode?: string | string[] }>;
 };
+
+function parseMode(rawMode: string | string[] | undefined): AuthMode {
+  return rawMode === 'signup' ? 'signup' : 'signin';
+}
+
+export async function generateMetadata({ searchParams }: AuthenticatePageProps): Promise<Metadata> {
+  return { title: content[parseMode((await searchParams).mode)].heading };
+}
 
 const content = {
   signin: {
@@ -30,8 +34,7 @@ const content = {
 export default async function AuthenticatePage({ searchParams }: AuthenticatePageProps) {
   if (await getSession()) redirect('/dashboard');
 
-  const { mode: rawMode } = await searchParams;
-  const mode: AuthMode = rawMode === 'signup' ? 'signup' : 'signin';
+  const mode = parseMode((await searchParams).mode);
   const { heading, prompt, switchLabel, switchMode } = content[mode];
 
   return (

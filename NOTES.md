@@ -3435,4 +3435,108 @@ Then hit `enter` to see more installation options:
 
 I selected `Install for you, in this repo only (local scope)`.
 
-Also, install or turn on the playwright plugin.
+Also, turn on the playwright plugin. I also had `context7` installed and turned on.
+
+### Creating Feedback Loops by Granting Browser Access
+
+Give automated tests or browser access to CC to test its work.
+
+After installing and turning on the plugins like playwright, now I can prompt CC in plan mode like the below so that CC can interactively explore my web app. Note that my app needs to run on port 3000 using `bun run dev`:
+
+```bash
+Test the application you built, using the playwright plugin / MCP. Test all main features step by step and ensure they work correctly.
+
+The application dev server is already up and running on port 3000.
+
+Fix all issues you find.
+```
+
+The plan:
+
+```bash
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Ready to code?
+ Here is Claude's plan:
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ E2E test of note app via Playwright MCP + fix issues
+
+ Context
+
+ The app is built (server actions, not /api/notes routes: lib/note-actions.ts, lib/auth-actions.ts). Need to
+ test every main feature in a real browser against the running dev server (http://localhost:3000) and fix
+ whatever breaks. Testing writes data (a test user + notes) to data/app.db, so it runs after plan approval.
+
+ Test run (Playwright MCP, step by step)
+
+ Use a throwaway account, e.g. e2e-<timestamp>@example.com / password123. After each step: browser_snapshot +
+ browser_console_messages (errors) to check.
+
+ 1. Landing /: renders, CTA links to /authenticate.
+ 2. Route guards (logged out): /dashboard, /notes/new redirect to /authenticate.
+ 3. Auth validation: invalid email, password < 8 → inline errors; sign-in with unknown user → "Invalid email or
+    password."
+ 4. Sign up → lands on /dashboard, header shows logged-in state. Duplicate sign-up → "already exists" error.
+ 5. Create note (/notes/new): empty title → "Untitled note"; then one with title + content using every toolbar
+    button (bold, italic, H1–H3, paragraph, bullet list, inline code, code block, HR). Redirects to
+    /notes/[id]; view renders formatting.
+ 6. Dashboard list: shows title, updated time, shared badge; links work.
+ 7. Edit (/notes/[id]/edit): change title + content, save → changes persisted, updatedAt changes; Cancel
+    returns without saving.
+ 8. Share: enable toggle, save → public URL shown, CopyLink works. Open /p/[slug] in logged-out context (new
+    tab after sign-out, or cleared cookies) → read-only render, no owner info/no edit nav. Disable sharing →
+    /p/[slug] gives 404.
+ 9. Authorization: second user can't open user 1's /notes/[id] or /edit (404).
+ 10. Delete: confirm dialog (browser_handle_dialog if native) → removed from dashboard; old URL → 404.
+ 11. Sign out → /, protected routes redirect again; sign back in works.
+ 12. Light check of dark mode (browser_emulate_media) and keyboard focus on toolbar.
+
+ Fixing
+
+ - For each failure: read the relevant file (components/*, app/**/page.tsx, lib/*), fix minimally, re-run that
+   step.
+ - Any third-party API change (TipTap, better-auth, Next) → check docs via DocsExplorer/Context7 first.
+ - After fixes: bun run lint and bun x tsc --noEmit.
+
+ Verification
+
+ - Full pass of steps 1–11 with no failures and no console errors.
+ - Lint + typecheck clean.
+ - Report: concise list of issues found and fixes made. Test user/notes left in DB (mention to user).
+```
+
+The plan looked fine, so I let CC start working.
+
+CC is firstime using this plugin so CC will ask for permissions:
+
+![Pic94](/demo/Screenshot%202026-12-15%20213905.png)
+
+And Playwright will open a new browser to work:
+
+![Pic95](/demo/Screenshot%202026-12-15%20213905.png)
+
+Then CC will keep asking for permissions to ask if Playwright can do certain things (coz I turn on the manual mode), and the new browser window will show which step Playwright is on automatically:
+
+![Pic96](/demo/Screenshot%202026-12-15%20214415.png)
+
+![Pic97](/demo/Screenshot%202026-12-15%20214337.png)
+
+This is really important so that CC can check the web app itself and creates a feedback loop for CC to detect and fix and test the issues itself.
+
+For example, it will try to fix the issue:
+
+![Pic98](/demo/Screenshot%202026-12-15%20215031.png)
+
+Once that's fixed, it can continue to test:
+
+![Pic99](/demo/Screenshot%202026-12-15%20215229.png)
+
+For example, test all sorts of note editing:
+
+![Pic100](/demo/Screenshot%202026-12-15%20215212.png)
+
+For example, test the sharing feature:
+
+![Pic101](/demo/Screenshot%202026-12-15%20215220.png)
+
+Note that these tool calls can be quite expensive.
