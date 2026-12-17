@@ -3542,4 +3542,19 @@ For example, test the sharing feature:
 Note that these tool calls can be quite expensive.
 
 ### Providing Feedback via Automated Tests
-     
+
+I can install `vitest` this JavaScript test library at the `/starting-project` level:
+
+```bash
+$bun add -D vitest
+```
+
+![Pic102](/demo/Screenshot%202026-12-17%20224940.png)
+
+Then prompt CC to add unit tests for me in the plan mode:
+
+```bash
+I installed the Vitest library to do unit testing
+
+Set it up appropriately and add unit tests for all the key features of this app. Add mocks as needed and split complex functions up to simplify testing, if needed.
+```
