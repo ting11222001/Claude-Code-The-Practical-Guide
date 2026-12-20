@@ -2,8 +2,8 @@ import { Database, type SQLQueryBindings } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
-const DATA_DIR = path.join(process.cwd(), 'data');
-const DB_PATH = path.join(DATA_DIR, 'app.db');
+// Tests set DATABASE_PATH=:memory: (vitest.config.mts) so they never touch the real file.
+const DB_PATH = process.env.DATABASE_PATH || path.join(process.cwd(), 'data', 'app.db');
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS "user" (
@@ -69,7 +69,7 @@ CREATE INDEX IF NOT EXISTS idx_notes_is_public ON notes(is_public);
 `;
 
 function createDb(): Database {
-  mkdirSync(DATA_DIR, { recursive: true });
+  if (DB_PATH !== ':memory:') mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const database = new Database(DB_PATH, { create: true });
   database.exec('PRAGMA journal_mode = WAL;');
   database.exec('PRAGMA foreign_keys = ON;');

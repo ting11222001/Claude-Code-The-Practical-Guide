@@ -25,7 +25,12 @@ bun run build
 bun run start
 bun run lint     # ESLint 9 flat config (eslint-config-next)
 bun x tsc --noEmit   # type-check
+bun run test         # unit tests (Vitest)
+bun run test:watch
+bun run test lib/notes.test.ts   # single file
 ```
+
+Tests use Vitest, not Bun's built-in runner: import from `vitest`, and never run `bun test`. They sit next to the source files. `*.test.ts` runs in a Node environment with an in-memory SQLite DB, `*.test.tsx` in happy-dom (jsdom does not start under Bun). `test/` holds the shared setup and Next.js mocks.
 
 ## Tech stack
 

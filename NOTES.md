@@ -3558,3 +3558,160 @@ I installed the Vitest library to do unit testing
 
 Set it up appropriately and add unit tests for all the key features of this app. Add mocks as needed and split complex functions up to simplify testing, if needed.
 ```
+
+Once I got the plan, I also did this as the tutorial:
+
+```bash
+Actually, set up a "bun run test" script that uses Vitest – we don't want to use Bun's built-in test runner
+```
+
+The new plan:
+
+```bash
+● Approved Claude's plan
+  ⎿  Plan saved to:
+     ~\.claude\plans\i-installed-the-vitest-snappy-starlight-of-ea12455d-132f-4713-8314-4b6974816f5c.md · /plan to
+     edit
+     Vitest setup and unit tests
+
+     Context
+
+     Vitest 5.1.2 is installed, but there is no config, test script or tests. The goal is a fast bun run test that
+     covers the app's key features: auth, notes CRUD, sharing, editor and rendering. It must never touch the real
+     data/app.db.
+
+     Starting state
+
+     My edits from before the interruption have been reverted, so nothing below is done yet. vitest is in
+     package.json but missing from node_modules, so bun install comes first.
+
+     Dependencies and refactors
+
+     - Add dev dependencies: jsdom, @testing-library/{react,dom,user-event,jest-dom}
+     - lib/db.ts: let DATABASE_PATH override the DB path (default unchanged)
+     - lib/note-input.ts (new): move the form validation duplicated in the create and update actions into
+       parseNoteForm(), plus noteIdSchema
+     - lib/note-actions.ts: use parseNoteForm(), with no behaviour change
+
+     Key decisions
+
+     - Vitest is the only test runner; Bun's built-in runner is not used. Tests import from vitest, never bun:test.
+       Use bun run test (the script), not bun test (Bun's own runner). CLAUDE.md will say so.
+     - Bun is only the runtime that executes Vitest (bun --bun vitest), as with the existing dev and build scripts.
+       Plain Node cannot load bun:sqlite. A probe test using bun:sqlite passed under Bun and failed under Node.
+       Vitest does not officially document Bun support; if it proves unstable, fall back to mocking lib/db.
+     - Real in-memory SQLite, not a mocked DB, so the ownership checks and slug SQL are really tested.
+     - Mock only the Next.js boundary: next/navigation, next/cache, next/headers.
+
+     Setup
+
+     - vitest.config.mts: @ alias, DATABASE_PATH=:memory:, a test-only better-auth secret and URL, and two
+       projects:
+       - server: node environment, **/*.test.ts
+       - ui: jsdom environment, **/*.test.tsx
+     - test/setup-server.ts: Next.js mocks. redirect and notFound throw recognisable errors, as the real ones do.
+     - test/setup-ui.ts: the same mocks plus jest-dom, RTL cleanup, and stubs for DOM APIs jsdom lacks (only if
+       needed, e.g. dialog.showModal)
+     - package.json scripts, both using Vitest:
+       - "test": "bun run --bun vitest run"
+       - "test:watch": "bun run --bun vitest"
+     - .gitignore: add .vitest/
+     - CLAUDE.md: add the test commands
+
+     Tests (next to the source files)
+
+     ┌────────────┬────────────────────────────────┬─────────────────────────────────────────────────────────┐
+     │    Area    │              File              │                         Covers                          │
+     ├────────────┼────────────────────────────────┼─────────────────────────────────────────────────────────┤
+     │            │                                │ CRUD, defaults, ordering; another user cannot read,     │
+     │ Notes data │ lib/notes.test.ts              │ update or delete; slug created, kept and cleared;       │
+     │            │                                │ public lookup exposes no owner data; notes removed with │
+     │            │                                │  their user                                             │
+     ├────────────┼────────────────────────────────┼─────────────────────────────────────────────────────────┤
+     │ Validation │ lib/note-input.test.ts         │ Title trim and limit, content size, invalid JSON,       │
+     │            │                                │ non-doc content, checkbox                               │
+     ├────────────┼────────────────────────────────┼─────────────────────────────────────────────────────────┤
+     │ Note       │ lib/note-actions.test.ts       │ Auth required, errors keep form values, redirects,      │
+     │ actions    │                                │ revalidation, missing or foreign note                   │
+     ├────────────┼────────────────────────────────┼─────────────────────────────────────────────────────────┤
+     │ Auth       │                                │ Real better-auth on the in-memory DB: sign up,          │
+     │ actions    │ lib/auth-actions.test.ts       │ duplicate email, wrong password, invalid input, sign    │
+     │            │                                │ out, unexpected errors rethrown                         │
+     ├────────────┼────────────────────────────────┼─────────────────────────────────────────────────────────┤
+     │ Auth       │ lib/auth.test.ts               │ getCurrentUser, and requireUser redirect                │
+     │ guards     │                                │                                                         │
+     ├────────────┼────────────────────────────────┼─────────────────────────────────────────────────────────┤
+     │ Helpers    │ lib/format-date.test.ts,       │ Date parsing and fallback; host and protocol headers    │
+     │            │ lib/public-url.test.ts         │                                                         │
+     ├────────────┼────────────────────────────────┼─────────────────────────────────────────────────────────┤
+     │            │                                │ NoteRenderer (all nodes and marks, malformed or unknown │
+     │ Components │ components/*.test.tsx          │  content, HTML shown as text), NoteList, ShareToggle,   │
+     │            │                                │ CopyLink, DeleteNoteButton, AuthForm, NoteForm (editor  │
+     │            │                                │ mocked), NoteEditor with the toolbar (real TipTap)      │
+     ├────────────┼────────────────────────────────┼─────────────────────────────────────────────────────────┤
+     │ Public     │ app/p/[slug]/page.test.tsx     │ Valid slug renders; invalid, unknown or unshared slug   │
+     │ page       │                                │ gives not found; noindex metadata                       │
+     └────────────┴────────────────────────────────┴─────────────────────────────────────────────────────────┘
+
+     Async Server Components are not officially supported by Vitest. The public page is tested by awaiting the
+     function and rendering its result. The other pages are thin wrappers and are left to browser tests.
+
+     If a test exposes an app bug, I will report it rather than change the test to hide it.
+
+     Verification
+
+     1. bun run test passes, and passes again on repeat runs
+     2. data/app.db is unchanged (compare checksums before and after)
+     3. Break the user_id check in lib/notes.ts temporarily and confirm tests fail, then restore it
+     4. bun x tsc --noEmit, bun run lint and bun run build pass
+     5. Check create, edit, share and delete once in the running app, since note-actions.ts was refactored. This
+        uses a throwaway account in the local DB, removed afterwards.
+
+● Approved, so I'm starting with the dependencies and refactors.
+```
+
+Result:
+
+```bash
+● Vitest is set up: bun run test runs 130 tests in about 3 seconds. 128 pass, and the other 2 are marked as
+  expected failures because of an app bug I found.
+
+  Bug (not fixed): if saving a note fails, the "Share publicly" checkbox goes back to its original state. If you
+  don't notice and save again, the wrong choice is stored. In a real browser, a note I was unsharing stayed public
+  this way. The form blocks titles over 200 characters, so I had to bypass that limit to make a save fail;
+  oversized content should trigger it too.
+
+  Setup
+  - Scripts: bun run test and bun run test:watch both use Vitest, never bun test. Bun only acts as the runtime,
+    because the app needs bun:sqlite.
+  - Database: tests use an in-memory SQLite database, and data/app.db is unchanged.
+  - Mocks: Next.js's navigation, cache and headers are mocked everywhere. Component and page tests also mock the
+    server actions and data functions they call.
+  - Change from the plan: I used happy-dom instead of jsdom, which doesn't start under Bun.
+
+  Refactors
+  - The validation shared by creating and editing notes is now in lib/note-input.ts.
+  - lib/db.ts accepts a DATABASE_PATH override.
+
+  Covered: sign-up, login and logout, notes CRUD and ownership, sharing, validation, the editor and toolbar, note
+  rendering, and the public page. The other pages are async Server Components, which Vitest doesn't support, so
+  they have no unit tests.
+
+  Checks: type-check, lint and build pass. Removing the ownership checks on purpose made 5 tests fail, as it
+  should. Creating, editing, sharing and deleting a note also worked in the browser. Nothing is committed.
+
+  Do you want me to fix the checkbox bug in components/ShareToggle.tsx and turn those 2 expected failures into
+  normal tests?
+
+✻ Churned for 38m 28s · done 10:29 PM
+
+※ recap: The goal was setting up Vitest with unit tests for the app's key features; that's done, uncommitted, with 
+  128 passing and 2 expected failures from a sharing checkbox bug. Next, tell me whether to fix that bug. (turn off
+  recaps in /config)
+```
+
+Then I `cd starting-project/` and run `bun run test`. Tests are added and passed:
+
+![Pic103](/demo/Screenshot%202026-12-20%20225239.png)
+
+Seems like CC has tendency to write tests for codes that already exist, so maybe in the future I could consider to let CC write tests first before code implementation.
